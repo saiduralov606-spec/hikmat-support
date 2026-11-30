@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "note": "BotFather sozlamalari. TEST va PROD botlarda matnlar bir xil, faqat nom farq qiladi. Token bu faylga HECH QACHON yozilmaydi."
+  },
+  "test": {
+    "name": "HIKMAT TRAVEL TEST",
+    "username": "hikmat_travel_test_bot"
+  },
+  "prod": {
+    "name": "HIKMAT TRAVEL",
+    "username": "[Phase 17 da tanlanadi]"
+  },
+  "about_text": "Umra safari, tur paketlar va individual sayohatlar. HIKMAT TRAVEL rasmiy yordamchisi.",
+  "description": "Assalomu alaykum! Bu HIKMAT TRAVEL rasmiy yordamchisi.\n\n🕋 Umra safari va tur paketlar\n📅 Tasdiqlangan sanalar va narxlar\n💬 Savollaringizga tezkor javob\n👤 Tajribali menejer bilan bogʻlanish\n\nBoshlash uchun «Start» tugmasini bosing.",
+  "userpic": "brand/logo_clean_512.png",
+  "commands_default": [
+    { "command": "start", "description": "Botni ishga tushirish" },
+    { "command": "menu", "description": "Asosiy menyu" },
+    { "command": "manager", "description": "Menejer bilan bogʻlanish" },
+    { "command": "help", "description": "Yordam" },
+    { "command": "stop", "description": "Reklama xabarlarini oʻchirish" },
+    { "command": "start_ads", "description": "Reklama xabarlarini yoqish" }
+  ],
+  "commands_staff": {
+    "_note": "Phase 4/9 da setMyCommands + BotCommandScopeChat orqali faqat xodimlar uchun oʻrnatiladi. BotFatherʼga kiritilmaydi.",
+    "items": [
+      { "command": "panel", "description": "Xodimlar paneli" },
+      { "command": "available", "description": "Holat: ishdaman" },
+      { "command": "busy", "description": "Holat: bandman" },
+      { "command": "myid", "description": "Telegram ID ni koʻrish" }
+    ]
+  },
+  "hidden_commands": {
+    "_note": "Roʻyxatda koʻrinmaydi, lekin ishlaydi.",
+    "items": [
+      { "command": "myid", "who": "har kim", "why": "Super admin Managers varagʻiga qoʻshilishidan oldin oʻz ID sini bilishi uchun (Phase 4)" }
+    ]
+  },
+  "menu_button": {
+    "type": "web_app",
+    "text": "Ilova",
+    "url": "{miniapp_url}",
+    "_note": "Phase 8 da Mini App manzili tayyor boʻlgach setChatMenuButton bilan oʻrnatiladi. Ungacha — standart buyruqlar menyusi."
+  }
+}

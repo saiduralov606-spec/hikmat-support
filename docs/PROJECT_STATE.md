@@ -1,0 +1,81 @@
+# PROJECT_STATE — HIKMAT TRAVEL
+
+Oxirgi yangilanish: 2026-11-30. Vazifa faqat tekshirilgandan keyin "bajarildi" deb belgilanadi.
+
+## Joriy holat
+- **2026-11-30 yangi yo'nalish:** egasi demodan PRODUCTION ga o'tishni so'radi (bosqichlar A–G). Bot: @Hikmat_support_bot (Menu Button «Ilova» → Netlify demo). n8n — **n8n Cloud** (D1 hal bo'ldi). Phase A (audit) va B (arxitektura): `docs/PHASE_AB_AUDIT_ARCHITECTURE.md` — **tasdiq va B1–B9 qarorlari kutilmoqda**. P0: A-01 token, A-02 jonli botda demo (so'rovlar saqlanmaydi), A-03 test/prod ajratilmagan.
+- **2026-11-30 dizayn v2** ("tun va oltin", Manrope/Inter, chiziqli ikonkalar, admin panel: bosh panel, leadlar, paketlar, paket tahriri + nashr qoidalari, "ishga tushish kuni" holati, barcha ekranlar galereyasi) — prototip artifactida (v3). Testlar: 23 ekran × 2 rejim, XSS, RBAC, nashr qoidasi ✅; Edge headless skrinshot bilan vizual tekshiruv.
+- **2026-11-30 yangi so'rov (egasi):** kodni GitHub'ga push, Netlify → Vercel, Android APK (GitHub Release), clean code/SOLID, 45+ yoshdagi foydalanuvchilar uchun UX. **Bloklar:** kompyuterda Git o'rnatilmagan; repo `saiduralov606-spec/hikmat-po support` topilmadi (nomda bo'sh joy; `-po-support`, `-posupport`, `-po_support` — 404: yo'q yoki private); Java/Android SDK yo'q (APK GitHub Actions'da yig'iladi). Reja va G1–G5 qarorlari egasiga taqdim etildi — tasdiq kutilmoqda.
+- **Oldingi Phase:** 3 — Bot foundation + Mini App UX.
+- **Holat:** reja tasdiqlandi (2026-11-30, egasi P3 savollariga javob berdi). 3.2–3.4 qadamlar bajarildi: matnlar, ketma-ketliklar, tugmalar, Mini App UX, prototip, tekshiruv skripti. Egasining ko'rib chiqishi (3.5) va test bot yaratilishi (3.7) kutilmoqda.
+- **Keyingi qadam:** egasi prototipni ko'radi va izoh beradi; `docs/PHASE3_TESTBOT_GUIDE.md` bo'yicha test bot yaratadi.
+- **Prototip:** https://claude.ai/artifact/CRpdAzHECcrEukAxQoEQiV (private).
+- **Telegram demo:** `miniapp-demo/` (egasining xo'jayiniga ko'rsatish uchun, 2026-11-30). Joylash: `docs/DEMO_DEPLOY_GUIDE.md` (Netlify + BotFather Menu Button, token kerak emas).
+- **Manba (ikkalasi uchun bitta):** `miniapp-prototype/src/{app.js, styles.css, prototype.html, demo.html}` → `node tools/build_miniapp.js`. `index.html` fayllarini to'g'ridan-to'g'ri tahrirlamang.
+
+## Qarorlar
+| # | Qaror | Holat |
+|---|---|---|
+| D1 | n8n hosting | n8n Cloud (egasi, 2026-11-30) |
+| D2 | A — menejer o'zi bog'lanadi | Qabul qilindi |
+| D3 | Settings, HIKMAT_LOGS, WF-21 | Qabul qilindi |
+| D4 | Mini App asosiy, chatda 3 tugma | Qabul qilindi (v1.1) |
+| D5 | Narx valyutasi | **Ochiq** (Phase 6 dan oldin) |
+| D6 | sales_manager + admin + super_admin | Qabul qilindi |
+| D7 | Doim lotin | Qabul qilindi |
+| D8 | Yurist — Phase 16 dan oldin; Messages 12 oy | Qabul qilindi |
+| D9 | Telegram Mini App — asosiy interfeys; xodim paneli ham | Qabul qilindi (2026-11-30) |
+
+Izoh: D2–D4, D6–D8 egasining 2026-11-30 dagi "boshla" javobi asosida tavsiyalar bo'yicha qabul qilindi.
+
+## Bajarilgan vazifalar
+| Sana | Vazifa | Tekshirilgan |
+|---|---|---|
+| 2026-11-29 | Phase 1 arxitektura v1.0 | Egasi ko'rib chiqdi |
+| 2026-11-30 | Arxitektura v1.1: scoring (max 100), telefon triggeri, 14 intent, Mini App (D9), WF-22, roadmap 17 Phase | Ha — hujjat |
+| 2026-11-30 | `crm/setup_crm.gs` + `appsscript.json` (schema 1.1, 13 varaq) | Mahalliy: sintaksis, takroriy ustunlar, turlar, scoring = 100. Google'da — ✅ |
+| 2026-11-30 | **Phase 2 yopildi:** HIKMAT_CRM_TEST (11 varaq) va HIKMAT_LOGS_TEST (2 varaq) Google Drive'da yaratildi | Ha — egasi: setupAll, verifySchema, testIdMethod muvaffaqiyatli |
+| 2026-11-30 | Phase 3 rejasi tasdiqlandi; brend: oltin #D6A84F, fon #F5F7FA, logotip; ohang: rasmiy «Siz», emoji o'rtacha, bosimsiz | Egasi |
+| 2026-11-30 | Phase 3 natijalari: `bot/texts.uz.json` (313 kalit), `bot/bot_profile.json`, `bot/callbacks.json` (27), `bot/company_info.draft.json`, `docs/PHASE3_CHAT_FLOWS.md`, `docs/PHASE3_CALLBACKS.md`, `docs/PHASE3_MINIAPP_UX.md`, `docs/PHASE3_TESTBOT_GUIDE.md`, `brand/logo_clean_*.png`, Mini App prototipi, `tools/check_texts.js`, `tools/build_prototype.js` | Avtomatik: ✅ (pastda). Egasi ko'rib chiqishi — kutilmoqda |
+
+## Kutilayotgan vazifalar
+- [x] Phase 2 skriptini Google'da ishga tushirish (egasi) — 2026-11-30
+- [x] Phase 3 rejasini tasdiqlash (egasi) — 2026-11-30
+- [ ] Phase 3.5: matnlar, chat menyusi va prototipni ko'rib chiqish va tasdiqlash (egasi)
+- [ ] Phase 3.7: test bot `@hikmat_travel_test_bot` yaratish — `docs/PHASE3_TESTBOT_GUIDE.md` (egasi; token chatga yuborilmaydi)
+- [ ] Logotipning vektor (SVG) versiyasi — dizayner (ixtiyoriy, Phase 8 gacha)
+- [ ] Production bot tokenini Revoke qilish (egasi, **imkon qadar tezroq**)
+- [ ] D1 — hosting qarori (egasi, Phase 4 dan oldin)
+- [ ] D5 — valyuta (egasi, Phase 6 dan oldin)
+- [ ] Biznes ma'lumotlari: paketlar (+ rasmlar Mini App uchun), FAQ, siyosatlar, xodimlar (egasi, Phase 6 gacha)
+- [ ] Phase 3: bot matnlari + Mini App ekranlari sxemasi
+
+## Sozlangan integratsiyalar
+| Integratsiya | Holat |
+|---|---|
+| Google Sheets | ✅ TEST fayllar yaratilgan (egasi Drive'ida, ulashilmagan). Service account — Phase 4 |
+| Telegram Bot API | Sozlanmagan |
+| n8n | Sozlanmagan (D1) |
+| OpenAI API | Sozlanmagan |
+| Mini App hosting | Sozlanmagan (D1, Phase 8) |
+| Meta Lead Ads | Phase 15 |
+
+## Ma'lum muammolar
+| ID | Muammo | Holat |
+|---|---|---|
+| KI-01 | Bot token chatda yuborilgan (2026-11-29; 2026-11-30 — yana 2 marta, **o'sha token**, ya'ni hali revoke qilinmagan) | Ochiq — **shoshilinch**, egasi revoke qiladi; token hech qayerda ishlatilmagan va saqlanmagan (loyiha fayllari tekshirildi: topilmadi); yangi token faqat n8n Credentials'ga, Phase 4 da |
+| KI-02 | `updatedRange` dan ID olish | Ketma-ket test ✅ o'tdi (10/10, TST-000001…010). Parallel test — Phase 4 (n8n) |
+| KI-03 | Shaxsiy ma'lumotlar bo'yicha yuridik tekshiruv | Ochiq — D8 |
+| KI-04 | `update_id` dedup static data'da (parallel ishga tushirishda poyga) | Ochiq — Phase 4 da sinaladi; idempotent CRM operatsiyalari bilan yumshatilgan |
+| KI-05 | API orqali qo'shilgan qatorlar 5000 dan keyin dropdown/formatni meros oladimi | Ochiq — Phase 4 da tekshiriladi; WF-10 validatsiyasi asosiy himoya |
+
+## Test natijalari
+| Sana | Test | Natija |
+|---|---|---|
+| 2026-11-30 | setup_crm.gs mahalliy tekshiruvi (node) | ✅ 13 varaq, takroriy ustun yo'q, Customers = A..U, scoring max = 100 |
+| 2026-11-30 | Google'da `setupAll`, `verifySchema` | ✅ egasi tasdiqladi |
+| 2026-11-30 | Google'da `testIdMethod` (1-urinish) | ❌ "record_uuid mos emas: qator 1" — test skriptidagi xato: header SpreadsheetApp buferida qolgan, Sheets API bo'sh varaqqa yozgan. `SpreadsheetApp.flush()` qo'shildi |
+| 2026-11-30 | Google'da `testIdMethod` (2-urinish) | ✅ 10/10 noyob ID, TST-000001 … TST-000010 ketma-ket |
+| 2026-11-30 | `tools/check_texts.js` | ✅ 313 kalit; placeholder, HTML, uzunlik, qo'lda narx/sana yo'q; hujjat va prototipdagi barcha havolalar mavjud; callback max 34/64 bayt; BotFather chegaralari; 17 rang jufti WCAG AA (≥ 4.5) |
+| 2026-11-30 | Prototip smoke-test (node, soxta DOM) | ✅ 19 ekran/holat; forma validatsiyasi (rozilik, ism, telefon normallashtirish); AI javobida muddati o'tgan paket yo'q; sales_agent RBAC |
+| 2026-11-30 | Telegram demo smoke-test (soxta Telegram.WebApp) | ✅ yuqoridagilar + MainButton/BackButton boshqaruvi, mavzu ranglari, `startapp` → paket, ism initData'dan, haptic, demoda prototip izohlari yo'q. Haqiqiy telefonda — egasi tekshiradi |

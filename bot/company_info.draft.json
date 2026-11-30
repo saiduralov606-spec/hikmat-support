@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "status": "draft",
+    "note": "Egasi bergan vaqtinchalik qiymatlar (2026-11-30). Phase 6 da tekshirilib, FAQs varag'iga (category: company_info, contact) o'tkaziladi. Bot matnlariga qo'lda yozilmaydi."
+  },
+  "company_name": "HIKMAT TRAVEL",
+  "address": "[…]",
+  "phone": "+998936550923",
+  "work_hours": "09:00–22:00",
+  "telegram": "@rizq17",
+  "instagram": "@mr.asaid",
+  "license": "[…]",
+  "to_confirm_in_phase6": [
+    "Ish vaqti har kuni bir xilmi yoki dam olish kunlari boshqachami?",
+    "Telefon raqami — kompaniya rasmiy raqamimi?",
+    "Telegram va Instagram — kompaniya sahifasimi yoki shaxsiy akkauntmi?",
+    "Litsenziya raqami va manzil"
+  ]
+}

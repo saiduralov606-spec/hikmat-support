@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "format": "<ns>:<action>[:<arg>[:<arg2>]]",
+    "max_bytes": 64,
+    "regex": "^[a-z]{1,2}:[a-z0-9_]{1,12}(:[A-Za-z0-9_-]{1,24}){0,2}$",
+    "rule": "callback_data ishonchsiz. Har bir handler aktyorni from.id bo'yicha qayta aniqlaydi, rol va egalikni tekshiradi, holat o'zgarganini tekshiradi (eskirgan tugma). Har doim answerCallbackQuery chaqiriladi."
+  },
+  "items": [
+    { "pattern": "m:menu", "example": "m:menu", "actor": "customer", "handler": "WF-01 menyu", "effect": "Asosiy menyuni ko'rsatish" },
+    { "pattern": "m:ai", "example": "m:ai", "actor": "customer", "handler": "WF-01", "effect": "AI konsultant rejimi haqida qisqa yo'riq" },
+    { "pattern": "m:mgr", "example": "m:mgr", "actor": "customer", "handler": "WF-13", "effect": "Handover so'rovi (rozilik va telefon bo'lmasa — avval ular)" },
+
+    { "pattern": "c:yes", "example": "c:yes", "actor": "customer", "handler": "WF-02", "effect": "pd_consent=TRUE, pd_consent_at" },
+    { "pattern": "c:no", "example": "c:no", "actor": "customer", "handler": "WF-02", "effect": "Rozilik berilmadi, flow tugaydi" },
+    { "pattern": "c:pp", "example": "c:pp", "actor": "customer", "handler": "WF-01", "effect": "Maxfiylik siyosati matni (FAQs: policy)" },
+
+    { "pattern": "f:skip", "example": "f:skip", "actor": "customer", "handler": "WF-02", "effect": "Joriy ixtiyoriy savolni o'tkazib yuborish" },
+    { "pattern": "f:cat:<umrah|tour|individual|other>", "example": "f:cat:individual", "actor": "customer", "handler": "WF-02", "effect": "travel_category" },
+    { "pattern": "f:tc:<1|2|3|4|5p>", "example": "f:tc:5p", "actor": "customer", "handler": "WF-02", "effect": "traveler_count (5p → aniq son so'raladi)" },
+    { "pattern": "f:ok", "example": "f:ok", "actor": "customer", "handler": "WF-08", "effect": "So'rovni tasdiqlash → lead yaratish/yangilash" },
+    { "pattern": "f:edit", "example": "f:edit", "actor": "customer", "handler": "WF-02", "effect": "Birinchi savolga qaytish (javoblar saqlanadi)" },
+
+    { "pattern": "p:ls:<cat>:<page>", "example": "p:ls:umrah:12", "actor": "customer", "handler": "WF-07", "effect": "Paketlar ro'yxati, sahifa" },
+    { "pattern": "p:v:<package_id>", "example": "p:v:PKG-000004", "actor": "customer", "handler": "WF-07", "effect": "Paket kartochkasi" },
+    { "pattern": "p:in:<package_id>", "example": "p:in:PKG-000004", "actor": "customer", "handler": "WF-08", "effect": "Qiziqdim → slot-filling (package_id bilan)" },
+    { "pattern": "p:q:<package_id>", "example": "p:q:PKG-000004", "actor": "customer", "handler": "WF-05", "effect": "Shu paket bo'yicha AI'ga savol" },
+
+    { "pattern": "o:stop", "example": "o:stop", "actor": "customer", "handler": "WF-01", "effect": "marketing_opt_in=FALSE" },
+    { "pattern": "o:start", "example": "o:start", "actor": "customer", "handler": "WF-01", "effect": "marketing_opt_in=TRUE" },
+
+    { "pattern": "s:acc:<lead_id>", "example": "s:acc:LEAD-000032", "actor": "staff", "roles": ["super_admin", "admin", "sales_manager", "sales_agent"], "handler": "WF-13", "effect": "Leadni qabul qilish (bir marta; ikkinchisi — lead_already_taken)" },
+    { "pattern": "s:re:<lead_id>", "example": "s:re:LEAD-000032", "actor": "staff", "roles": ["super_admin", "admin", "sales_manager", "sales_agent"], "handler": "WF-11", "effect": "Boshqa menejerga berish (round-robin)" },
+    { "pattern": "s:bot:<conversation_id>", "example": "s:bot:CONV-000021", "actor": "staff", "roles": ["super_admin", "admin", "sales_manager", "sales_agent", "support_agent"], "owner_check": true, "handler": "WF-13", "effect": "bot_mode=ai" },
+    { "pattern": "s:st:<lead_id>", "example": "s:st:LEAD-000032", "actor": "staff", "owner_check": true, "handler": "WF-14", "effect": "Ruxsat etilgan keyingi statuslar tugmalari" },
+    { "pattern": "s:st:<lead_id>:<status>", "example": "s:st:LEAD-000032:consultation", "actor": "staff", "owner_check": true, "handler": "WF-14", "effect": "Status o'tishi (lead_status o'tish qoidalari bo'yicha)" },
+    { "pattern": "s:lo:<lead_id>:<lost_reason>", "example": "s:lo:LEAD-000032:dates_unavailable", "actor": "staff", "owner_check": true, "handler": "WF-14", "effect": "lost + lost_reason" },
+    { "pattern": "s:pay:<sale_id>", "example": "s:pay:SALE-000005", "actor": "staff", "roles": ["super_admin", "admin", "sales_manager"], "handler": "WF-14", "effect": "To'lovni tasdiqlash so'rovi (payment_confirm_prompt)" },
+    { "pattern": "s:pay:<sale_id>:ok", "example": "s:pay:SALE-000005:ok", "actor": "staff", "roles": ["super_admin", "admin", "sales_manager"], "handler": "WF-14", "effect": "payment_verified_by, payment_verified_at" },
+    { "pattern": "s:tk:<ticket_id>:<status>", "example": "s:tk:TICKET-000003:investigating", "actor": "staff", "roles": ["super_admin", "admin", "support_agent"], "owner_check": true, "handler": "WF-16", "effect": "Tiket statusi" },
+
+    { "pattern": "x:noop", "example": "x:noop", "actor": "any", "handler": "WF-01", "effect": "Bezak tugma (masalan, sahifa raqami) — faqat answerCallbackQuery" }
+  ]
+}

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+app/src/generated/
+android/app/build/
+android/build/
+android/.gradle/
+
+# Local tooling
+.vercel/
+.env
+.env.*
+*.log
+
+# Signing keys — NEVER commit
+*.keystore
+*.jks
+*.p12
+keystore.properties
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
