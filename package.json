@@ -1,0 +1,20 @@
+{
+  "name": "hikmat-travel",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "HIKMAT TRAVEL — Telegram Mini App, Android ilova va CRM",
+  "scripts": {
+    "texts": "node tools/check_texts.cjs",
+    "texts:fix": "node tools/check_texts.cjs --fix",
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs --texts-only && node --test tests/*.test.mjs",
+    "check": "npm run texts && npm test && npm run build"
+  },
+  "devDependencies": {
+    "esbuild-wasm": "0.24.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

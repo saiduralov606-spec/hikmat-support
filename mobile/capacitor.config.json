@@ -1,0 +1,12 @@
+{
+  "appId": "uz.hikmattravel.app",
+  "appName": "HIKMAT TRAVEL",
+  "webDir": "../dist/android",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0E1A2B",
+    "allowMixedContent": false
+  }
+}

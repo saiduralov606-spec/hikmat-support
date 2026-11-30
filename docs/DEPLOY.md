@@ -1,0 +1,40 @@
+# Joylash: Vercel, Telegram va Android
+
+Hech qayerda bot tokeni kerak emas. Tokenni hech kimga yubormang.
+
+## 1. Vercel (bir marta, ~5 daqiqa)
+
+1. https://vercel.com → **Add New… → Project** → GitHub'dagi `hikmat-support` repozitoriyasini tanlang → **Import**.
+2. Sozlamalarni o'zgartirmang — hammasi `vercel.json` da:
+   - Install: `npm ci` · Build: `npm run check` (testlar o'tmasa, sayt yangilanmaydi) · Output: `dist/web`
+3. **Deploy** → manzil chiqadi, masalan `https://hikmat-support.vercel.app`.
+4. Keyingi har bir `git push` avtomatik yangilaydi. Xato bo'lsa — Vercel → Deployments → oldingi versiyada **Promote** (bir bosishda qaytarish).
+
+## 2. Telegram'ni Vercel'ga ulash
+
+1. @BotFather → `/mybots` → **@Hikmat_support_bot** → **Bot Settings → Menu Button** → yangi Vercel manzilini yuboring → nom: `Ilova`.
+2. (Ixtiyoriy) **Bot Settings → Configure Mini App → Enable** → xuddi shu manzil.
+3. Telefonda botni oching → **Ilova**. Netlify'dagi eski demo endi ishlatilmaydi — Netlify'da saytni o'chirib qo'yish mumkin.
+
+## 3. Android ilova (APK)
+
+**Yangi versiya chiqarish:** GitHub → **Actions → Android APK → Run workflow** → versiya (masalan `0.4.1`) → **Run**. Yoki terminalda `git tag v0.4.1 && git push origin v0.4.1`.
+GitHub ~6–10 daqiqada APK'ni yig'adi va **Releases** ga joylaydi.
+
+**Doimiy yuklab olish havolasi** (har doim eng oxirgi versiya):
+```
+https://github.com/saiduralov606-spec/hikmat-support/releases/latest/download/HikmatTravel.apk
+```
+
+**Mijoz uchun o'rnatish:** havolani oching → faylni yuklab oling → oching → «Noma'lum manbalardan o'rnatish»ga ruxsat bering → **O'rnatish**.
+> 45+ yoshdagi mijozlar uchun bu qadamlar qiyin bo'lishi mumkin. Keyingi bosqichda **Google Play** tavsiya etiladi (bir martalik $25).
+
+### Release imzo kaliti (bir marta, Play'ga chiqishdan oldin majburiy)
+Hozirgi APK'lar **sinov (debug) imzosi** bilan. Doimiy kalit sozlangach, mijozlar ilovani o'chirmasdan yangilay oladi.
+Kalit yaratish va GitHub Secrets'ga qo'shish (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) — alohida birga qilamiz. Kalitni yo'qotmang: usiz ilovani yangilab bo'lmaydi.
+
+## 4. Hozirgi rejim: "ishga tushish kuni"
+
+`app/src/config.js` da `apiBase` bo'sh — ilova soxta paket yoki narx ko'rsatmaydi, mijoz faqat qo'ng'iroq qiladi yoki Telegram'da yozadi.
+Kontaktlar (`contacts.phone`, `contacts.telegram`) — egasi bergan qiymatlar; rasmiyligini tasdiqlang.
+Haqiqiy paketlar va so'rovlar n8n (WF-22) ulangach ishlaydi — Phase D/E.

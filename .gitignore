@@ -4,9 +4,8 @@ node_modules/
 # Build outputs
 dist/
 app/src/generated/
-android/app/build/
-android/build/
-android/.gradle/
+# Capacitor Android loyihasi CI'da har safar yaratiladi (mobile/scripts/prepare-android.sh)
+mobile/android/
 
 # Local tooling
 .vercel/

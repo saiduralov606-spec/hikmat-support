@@ -1,0 +1,14 @@
+{
+  "name": "HIKMAT TRAVEL",
+  "short_name": "HIKMAT",
+  "description": "Umra safari, tur paketlar va individual sayohatlar",
+  "lang": "uz",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0E1A2B",
+  "theme_color": "#0E1A2B",
+  "icons": [
+    { "src": "assets/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

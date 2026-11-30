@@ -1,0 +1,51 @@
+<title>HIKMAT TRAVEL Mini App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap">
+<style>
+__CSS__
+</style>
+
+<div class="wrap" id="wrap">
+  <aside class="side proto-side" id="side">
+    <div class="brandrow">
+      <img src="logo.png" alt="HIKMAT TRAVEL logotipi">
+      <div><h1>HIKMAT TRAVEL</h1><p class="lede">Dizayn v3 · 45+ yosh uchun</p></div>
+    </div>
+    <p class="lede">Katta matn, katta tugmalar, sodda yoʻl. Har bir muhim ekranda «Qoʻngʻiroq qilish» va «Telegramʼda yozish». Paket, narx va ismlar — <b>namuna</b>; haqiqiy rasmlar oxirida qoʻshiladi.</p>
+    <div class="grp"><h2>Koʻrinish</h2>
+      <div class="seg" role="group" aria-label="Koʻrinish"><button data-view="phone" aria-pressed="true">Interaktiv</button><button data-view="gallery" aria-pressed="false">Barcha ekranlar</button></div></div>
+    <div class="grp"><h2>Shrift oʻlchami</h2>
+      <div class="seg" role="group" aria-label="Shrift oʻlchami"><button data-scale="1" aria-pressed="true">Oddiy</button><button data-scale="1.125" aria-pressed="false">Katta</button><button data-scale="1.25" aria-pressed="false">Juda katta</button></div></div>
+    <div class="grp"><h2>Mijoz ekranlari</h2><div class="nav" id="nav-c"></div></div>
+    <div class="grp"><h2>Boshqaruv paneli (xodimlar)</h2><div class="nav" id="nav-s"></div>
+      <div class="seg" role="group" aria-label="Xodim roli"><button data-role="admin" aria-pressed="true">admin</button><button data-role="sales_manager" aria-pressed="false">sales_manager</button><button data-role="sales_agent" aria-pressed="false">sales_agent</button></div></div>
+    <div class="grp"><h2>Maʼlumotlar</h2>
+      <div class="seg" role="group" aria-label="Maʼlumotlar"><button data-data="sample" aria-pressed="true">Namuna paketlar</button><button data-data="launch" aria-pressed="false">Ishga tushish kuni</button></div></div>
+    <div class="grp"><h2>Holatlar</h2><div class="nav" id="nav-st"></div></div>
+    <div class="grp"><h2>Telegram mavzusi</h2>
+      <div class="seg" role="group" aria-label="Telegram mavzusi"><button data-t="auto" aria-pressed="true">Avto</button><button data-t="light" aria-pressed="false">Yorugʻ</button><button data-t="dark" aria-pressed="false">Qorongʻi</button></div></div>
+    <ul class="facts-side">
+      <li><span>Har bir matn <code>bot/texts.uz.json</code> lugʻatidan.</span></li>
+      <li><span>«Ishga tushish kuni» — haqiqiy paketlar kiritilguncha Vercel va Android ilovada aynan shu koʻrinadi.</span></li>
+      <li><span>Uzuq chiziqli bloklar — prototip izohi, ilovada boʻlmaydi.</span></li>
+    </ul>
+  </aside>
+
+  <div class="phone-wrap" id="phone-wrap">
+    <div class="phone frame" id="phone">
+      <div class="tghead"><button class="l" data-act="back" id="tg-left"></button><div class="c"><b>HIKMAT TRAVEL</b><small>mini ilova</small></div><span class="r" aria-hidden="true">⋯</span></div>
+      <div class="strip">PROTOTIP · namuna maʼlumotlar</div>
+      <main class="screen" id="screen" tabindex="-1"></main>
+      <div class="bottom" id="bottom"></div>
+      <nav class="tabbar" id="tabbar" aria-label="Asosiy boʻlimlar"></nav>
+      <div id="overlay"></div>
+    </div>
+  </div>
+  <section class="gallery" id="gallery" hidden aria-label="Barcha ekranlar"></section>
+</div>
+<script>document.body.classList.add('proto');</script>
+<script>
+__JS__
+</script>
