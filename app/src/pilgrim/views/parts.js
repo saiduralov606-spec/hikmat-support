@@ -14,7 +14,8 @@ export const sampleTag = (c) => (c.trip.sample ? `<span class="tag">${c.tx('samp
 export function topBar(c) {
   const drill = c.drill ? `<button class="pg-drill" data-act="drill-badge">${c.tx('top.drill')}</button>` : '';
   const city = c.city ? ` · ${c.esc(c.pick(c.city.name))}` : '';
-  return `<header class="pg-top"><span class="pg-me">${c.esc(c.pick(c.persona.name))}${city}</span>${drill}</header>`;
+  const sw = c.switchLabel ? `<button class="pg-drill switch" data-act="switch">${c.esc(c.pick(c.switchLabel))}</button>` : '';
+  return `<header class="pg-top"><span class="pg-me">${c.esc(c.pick(c.persona.name))}${city}</span>${sw}${drill}</header>`;
 }
 
 /** Qo'ng'iroq oynasi. Mashq rejimida haqiqiy qo'ng'iroq qilinmaydi — buni ochiq aytadi. */

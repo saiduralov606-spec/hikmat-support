@@ -489,6 +489,19 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- Boshliq / yordamchi: o'z guruhidagi odamning xona raqami (kelgandan keyin 2 soat ichida, PLAN 4.6)
+create or replace function public.staff_set_room(p_person uuid, p_room text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_me public.people := public.hamroh_me();
+begin
+  if v_me.id is null or v_me.role not in ('leader', 'assistant')
+     or not exists (select 1 from public.people p where p.id = p_person and p.group_id = v_me.group_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  update public.people set room = nullif(left(trim(p_room), 6), '') where id = p_person;
+  return jsonb_build_object('ok', true);
+end $$;
+
 -- ======================================================================
 -- RPC: admin — kodlar (kodning o'zi brauzerda yaratiladi, serverga faqat xesh keladi) va bloklash
 -- ======================================================================
@@ -591,4 +604,5 @@ grant execute on function public.hamroh_admin_company() to authenticated;
 grant execute on function public.claim_enrollment(text), public.my_pack(), public.ingest_event(uuid, text, jsonb),
   public.ack_incident(uuid), public.found_incident(uuid), public.my_feed(), public.family_board(), public.staff_board(),
   public.post_announcement(text, text, int, text, text, text), public.set_family_meeting(text, text, int), public.request_assist(uuid),
+  public.staff_set_room(uuid, text),
   public.admin_set_codes(uuid[], text[]), public.admin_revoke_devices(uuid) to authenticated;

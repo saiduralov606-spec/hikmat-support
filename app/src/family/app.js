@@ -16,9 +16,11 @@ const RECENT_MS = 2 * 60 * 60 * 1000;
  */
 export function createFamilyApp(deps) {
   const { trip, server, outbox, clock } = deps;
-  const companions = Object.entries(trip.personas).filter(([, p]) => p.family && p.family.name.lat === 'Jasur')
+  // Haqiqiy rejimda — serverdan (my_pack.companions); sinovda — namunadagi Jasurning ota-onasi
+  const companions = deps.companions || Object.entries(trip.personas).filter(([, p]) => p.family && p.family.name.lat === 'Jasur')
     .map(([key, p]) => ({ key, ...p }));
-  const head = companions[0] ? companions[0].family : null;
+  const head = deps.head || (companions[0] ? companions[0].family : null);
+  const byKey = (key) => companions.find((p) => p.key === key);
   const s = { meetPrayer: 'asr', meetGate: null, flash: '', recording: null, saved: {} };
 
   const city = () => trip.cities[deps.city()];
@@ -52,10 +54,11 @@ export function createFamilyApp(deps) {
         + `<button class="danger-btn" data-act="didnt-come" data-key="${p.key}">${tx(p.gender === 'f' ? 'didnt_f' : 'didnt_m')}</button></div>`
         + (p.gender === 'f' ? `<button class="ghost-btn" data-act="assist" data-key="${p.key}">${tx('assist')}</button>` : '')
         + `</section>`).join('');
-      return `<div class="pg-screen staff"><header class="pg-top"><span class="pg-me">${esc(head ? pick(head.name) : '')} · ${tx('title')} · ${esc(pick(city().name))}</span>${c.drillBadge}</header>`
+      const sw = deps.switchLabel ? `<button class="pg-drill switch" data-act="switch">${esc(pick(deps.switchLabel))}</button>` : '';
+      return `<div class="pg-screen staff"><header class="pg-top"><span class="pg-me">${esc(head ? pick(head.name) : '')} · ${tx('title')} · ${esc(pick(city().name))}</span>${sw}${c.drillBadge}</header>`
         + cards + (s.flash ? `<p class="st-line ok">${esc(s.flash)}</p>` : '')
         + `<button class="primary wide" data-act="go" data-to="meet">${ART.gate}<span>${tx('meet')}</span></button>`
-        + `<div class="grid2"><button class="mini" data-act="go" data-to="voice">${ART.play}<span>${tx('voice')}</span></button>`
+        + `<div class="grid2">${deps.recorder ? `<button class="mini" data-act="go" data-to="voice">${ART.play}<span>${tx('voice')}</span></button>` : ''}`
         + `<button class="mini" data-act="go" data-to="map">${ART.compass}<span>${tx('map')}</span></button></div></div>`;
     }) },
     { id: 'meet', ...view((c) => {
@@ -108,12 +111,15 @@ export function createFamilyApp(deps) {
     back: (d, api) => go({ to: 'main' }, api),
     call: () => { if (deps.onEvent) deps.onEvent({ type: 'call' }); },
     'didnt-come': (d) => {
-      const p = trip.personas[d.key];
-      outbox.enqueue('sos', { pilgrimId: p.id, gender: p.gender, at: clock.now(), by: 'family', drill: deps.drill !== false }, deps.newId());
+      const p = byKey(d.key);
+      if (!p) return;
+      outbox.enqueue('sos', { pilgrimId: p.id, personUid: p.uid, gender: p.gender, at: clock.now(), by: 'family', drill: deps.drill !== false }, deps.newId());
       outbox.flush({ force: true }).catch(() => {});
     },
     assist: (d) => {
-      server.assist({ pilgrimId: trip.personas[d.key].id, by: 'family' });
+      const p = byKey(d.key);
+      if (!p) return;
+      Promise.resolve(server.assist({ pilgrimId: p.id, personUid: p.uid, by: 'family' })).catch(() => {});
       s.flash = createFamilyTx(deps.script ? deps.script() : 'cyr')('assist_sent');
     },
     'meet-prayer': (d) => { s.meetPrayer = d.prayer; s.flash = ''; },
@@ -121,7 +127,7 @@ export function createFamilyApp(deps) {
     'meet-send': () => {
       const point = city().meetingPoints.find((m) => m.gate === s.meetGate);
       if (!point) return;
-      server.setFamilyMeeting({ city: deps.city(), prayer: s.meetPrayer, gate: point.gate, gateName: point.gateName, hint: point.hint, by: 'family' });
+      Promise.resolve(server.setFamilyMeeting({ city: deps.city(), prayer: s.meetPrayer, gate: point.gate, gateName: point.gateName, hint: point.hint, by: 'family' })).catch(() => {});
       s.flash = createFamilyTx(deps.script ? deps.script() : 'cyr')('meet_sent');
     },
     'rec-start': (d, api) => {
@@ -137,6 +143,7 @@ export function createFamilyApp(deps) {
       const url = deps.recordings && deps.recordings.get(d.key);
       if (url && deps.play) deps.play(url);
     },
+    switch: () => { if (deps.onSwitch) deps.onSwitch(); },
     'drill-badge': () => {
       const now = clock.now();
       taps = taps.filter((t) => now - t < 1500).concat(now);

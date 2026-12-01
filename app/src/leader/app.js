@@ -20,11 +20,13 @@ export function announcementTexts(prayer, gate) {
 }
 
 /**
- * @param {Object} deps { root, trip, server, clock, storage, day(), city(), usage(), drill, onEvent }
+ * @param {Object} deps { root, trip, server, clock, storage, day(), city(), usage(), drill, onEvent, roster? }
  */
 export function createLeaderApp(deps) {
   const { trip, server, clock } = deps;
-  const group = sampleGroup(trip);
+  // Ro'yxat: haqiqiy rejimda serverdan (staff_board), sinovda — namuna guruh
+  const demo = deps.roster ? null : sampleGroup(trip);
+  const group = () => (deps.roster ? deps.roster() : demo);
   const saved = read() || {};
   const s = {
     mode: saved.mode === 'free' ? 'free' : 'organized',
@@ -47,8 +49,8 @@ export function createLeaderApp(deps) {
 
   function incidents() {
     const month = Number(deps.day().date.slice(5, 7));
-    return server.openIncidents().filter((i) => group.byId.has(i.pilgrimId)).map((i) => {
-      const person = group.byId.get(i.pilgrimId);
+    return server.openIncidents().filter((i) => group().byId.has(i.pilgrimId)).map((i) => {
+      const person = group().byId.get(i.pilgrimId);
       const elapsed = minutesSince(i.at);
       return { ...i, person, elapsed, step: searchStep({ elapsedMin: elapsed, tier: person.tier, hot: HOT_MONTHS.includes(month), medical: i.medical, owned: Boolean(i.owner) }) };
     }).sort((a, b) => Number(b.medical) - Number(a.medical) || a.at - b.at);
@@ -56,16 +58,16 @@ export function createLeaderApp(deps) {
 
   function squads(open) {
     const sosIds = new Set(open.map((i) => i.pilgrimId));
-    return group.squads.map((q) => {
+    return group().squads.map((q) => {
       const people = q.members.map((id) => {
-        const p = group.byId.get(id);
+        const p = group().byId.get(id);
         return { ...p, sos: sosIds.has(id), missing: sosIds.has(id) || s.roll.missing.includes(id) };
       });
       const missingPeople = people.filter((p) => p.missing);
       return {
         index: q.index, size: people.length, people, confirmed: s.roll.confirmed.includes(q.index),
         missing: missingPeople.length, missingNames: missingPeople.map((p) => p.name).join(', '),
-        captainName: group.byId.get(q.captain).name,
+        captainName: group().byId.get(q.captain).name,
       };
     });
   }
@@ -73,27 +75,27 @@ export function createLeaderApp(deps) {
   function context(state) {
     const open = incidents();
     const sq = squads(open);
-    const total = group.people.length;
+    const total = group().people.length;
     const pending = sq.filter((q) => !q.confirmed).reduce((n, q) => n + q.size, 0);
     const missing = sq.reduce((n, q) => n + q.missing, 0);
     const confirmedMissing = sq.filter((q) => q.confirmed).reduce((n, q) => n + q.missing, 0);
     const c = city();
-    const gate = s.annGate || (c.meetingPoints[0] && c.meetingPoints[0].gate);
+    const gate = s.annGate || (c.meetingPoints && c.meetingPoints[0] ? c.meetingPoints[0].gate : c.meeting.gate);
     s.annGate = gate;
     const ann = announcementTexts(s.annPrayer, gate);
     const incidentId = state.params.id;
-    const all = server.incidents().filter((i) => group.byId.has(i.pilgrimId));
+    const all = server.incidents().filter((i) => group().byId.has(i.pilgrimId));
     const raw = all.find((i) => i.id === incidentId);
-    const incident = raw ? (open.find((i) => i.id === raw.id) || { ...raw, person: group.byId.get(raw.pilgrimId), elapsed: minutesSince(raw.at), step: { phase: 'call' } }) : null;
+    const incident = raw ? (open.find((i) => i.id === raw.id) || { ...raw, person: group().byId.get(raw.pilgrimId), elapsed: minutesSince(raw.at), step: { phase: 'call' } }) : null;
     return {
-      esc, s: { ...s, params: state.params }, trip, city: c, cityName: c.name.lat, groupName: trip.group.name.lat,
-      leaderName: trip.staff.leader.name.lat, hotline: trip.hotline.display, people: group.people,
+      esc, s: { ...s, params: state.params }, trip, city: c, cityName: c.name.lat, groupName: (trip.group && trip.group.name.lat) || '',
+      leaderName: trip.staff.leader ? trip.staff.leader.name.lat : '', hotline: trip.hotline.display, people: group().people,
       incidents: open, incident, squads: sq,
       counts: { total, pending, missing, present: total - pending - confirmedMissing },
       announcement: ann,
-      reach: { app: group.people.filter((p) => p.phone === 'smart').length, sms: group.people.filter((p) => p.phone === 'button').length },
-      roomsDone: group.people.filter((p) => s.rooms[p.id]).length,
-      handoverOptions: [trip.staff.assistant.name.lat, ...sq.map((q) => q.captainName)],
+      reach: { app: group().people.filter((p) => p.phone === 'smart').length, sms: group().people.filter((p) => p.phone === 'button').length },
+      roomsDone: group().people.filter((p) => s.rooms[p.id] || p.room).length,
+      handoverOptions: [...(trip.staff.assistant ? [trip.staff.assistant.name.lat] : []), ...sq.map((q) => q.captainName)],
       usage: deps.usage ? deps.usage() : 0,
       drillBadge: deps.drill ? '<button class="pg-drill" data-act="drill-badge">MASHQ</button>' : '',
       mapSvg: state.view === 'map' ? leaderMap(open) : '',
@@ -104,7 +106,7 @@ export function createLeaderApp(deps) {
     const map = MAPS[deps.city()];
     const c = city();
     const P = projection(map);
-    const hotel = { ...P.toXY(c.hotel.point), kind: 'hotel', label: 'H' };
+    const hotel = c.hotel.point ? { ...P.toXY(c.hotel.point), kind: 'hotel', label: 'H' } : null;
     const g = findGate(map, c.meeting.gate);
     const marks = [hotel, g ? { x: g.x, y: g.y, kind: 'meeting', label: String(c.meeting.gate) } : null]
       .concat(open.filter((i) => i.location).map((i) => ({ ...P.toXY(i.location), kind: 'sos', label: '!' }))).filter(Boolean);
@@ -114,7 +116,8 @@ export function createLeaderApp(deps) {
   let taps = [];
   const actions = {
     mode: (d) => { s.mode = d.mode === 'free' ? 'free' : 'organized'; save(); },
-    ack: (d) => { server.ack(d.id, { role: 'leader', name: trip.staff.leader.name, initial: trip.staff.leader.initial }); },
+    // Haqiqiy rejimda «Кетяпман» bosgan — telefon egasi (boshliq yoki yordamchi)
+    ack: (d) => { server.ack(d.id, deps.me || { role: 'leader', name: trip.staff.leader.name, initial: trip.staff.leader.initial }); },
     found: (d) => { server.found(d.id); },
     call: () => { if (deps.onEvent) deps.onEvent({ type: 'call' }); },
     copy: (d) => {
@@ -159,10 +162,17 @@ export function createLeaderApp(deps) {
     key: () => JSON.stringify([server.openIncidents().map((i) => [i.id, i.status, i.owner && i.owner.role, i.medical, i.seen, Boolean(i.location)]),
       Math.floor(clock.now() / 60000), deps.city(), deps.usage ? deps.usage() : 0]),
     onField: (name, value, data, api) => {
-      if (name === 'room') { s.rooms[data.id] = String(value).trim().slice(0, 6); save(); api.render(); }
+      if (name === 'room') {
+        s.rooms[data.id] = String(value).trim().slice(0, 6);
+        save();
+        // Haqiqiy rejim: serverga ham — ziyoratchining mehmonxona kartasida ko'rinadi
+        const p = group().byId.get(data.id);
+        if (server.setRoom && p && p.uid) Promise.resolve(server.setRoom(p.uid, s.rooms[data.id])).catch(() => {});
+        api.render();
+      }
     },
   });
-  return { ...app, group, leaderState: s, announcementTexts };
+  return { ...app, get group() { return group(); }, leaderState: s, announcementTexts };
 }
 
 export { ANNOUNCE_SMS_MAX };

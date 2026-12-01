@@ -109,7 +109,9 @@ export function createPilgrimApp(deps) {
     const p = persona();
     const list = [];
     if (p.family) list.push({ who: 'family', person: p.family });
-    list.push(p.gender === 'f' ? { who: 'assistant', person: trip.staff.assistant } : { who: 'leader', person: trip.staff.leader });
+    // Ayolda — ayol yordamchi; u bo'lmasa (haqiqiy ma'lumotda hali kiritilmagan) — boshliq
+    const second = p.gender === 'f' && trip.staff.assistant ? { who: 'assistant', person: trip.staff.assistant } : { who: 'leader', person: trip.staff.leader };
+    if (second.person) list.push(second);
     return list;
   }
   function personFor(who) {
@@ -163,7 +165,9 @@ export function createPilgrimApp(deps) {
     const city = currentCity();
     const meeting = meetingNow();
     const gate = findGate(map, meeting.gate);
-    const target = state.nav.target === 'meeting' && gate ? { x: gate.x, y: gate.y } : P.toXY(city.hotel.point);
+    const hotelXY = city.hotel.point ? P.toXY(city.hotel.point) : null;
+    const target = state.nav.target === 'meeting' && gate ? { x: gate.x, y: gate.y } : hotelXY;
+    if (!target) return { target: state.nav.target, guide: { state: 'no-route' }, heading: null, compassMissing: true, svg: '' };
     const fix = state.nav.fix;
     const user = fix ? { ...P.toXY(fix), accuracy: fix.accuracy } : null;
     let result;
@@ -213,6 +217,7 @@ export function createPilgrimApp(deps) {
       tx: createTx(state.script), esc, pick, state, trip, drill,
       persona: persona(), contacts: contacts(), city: currentCity(), meeting: meetingNow(),
       recording: deps.recordings ? deps.recordings.get(state.personaId) : null,
+      switchLabel: deps.switchLabel || null,
       next: nextItem(),
       nav: viewId === 'nav' ? navContext() : null,
       secondsLeft: secondsLeft(state.sos, clock.now()),
@@ -410,6 +415,7 @@ export function createPilgrimApp(deps) {
     },
     'ready-retry': () => { if (deps.onRetry) deps.onRetry(); },
     'drill-badge': () => countBadgeTap(),
+    switch: () => { if (deps.onSwitch) deps.onSwitch(); },
   };
 
   function counter(action) {

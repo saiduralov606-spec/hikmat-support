@@ -305,3 +305,14 @@ p{margin:0}
 .finder-num{color:var(--fg)}
 .finder .tag{align-self:center}
 .nowrap{white-space:nowrap}
+
+/* ---------- Kirish ekrani (haqiqiy rejim) ---------- */
+.login{gap:1rem}
+.login-mark .art{width:4.5rem;height:4.5rem;color:var(--gold)}
+.login-title{font-size:2.5rem;font-weight:900;color:var(--gold);line-height:1}
+.login-form{display:flex;flex-direction:column;gap:.875rem;width:100%;max-width:24rem;text-align:center}
+.code-input{width:100%;min-height:4.25rem;padding:0 .75rem;border-radius:1rem;border:3px solid var(--gold);background:#000;color:var(--fg);
+  font:900 1.75rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.code-input:focus{outline:4px solid var(--warn);outline-offset:2px}
+.code-input::placeholder{color:#555;letter-spacing:.12em}
+.pg-drill.switch{border-color:var(--gold);color:var(--gold)}

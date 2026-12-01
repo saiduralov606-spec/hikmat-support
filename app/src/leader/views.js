@@ -157,7 +157,7 @@ export const roomsView = {
   id: 'rooms',
   render(c) {
     const rows = c.people.map((p) => `<label class="room-row"><span>${c.esc(p.name)}</span>`
-      + `<input type="text" inputmode="numeric" maxlength="6" data-field="room" data-id="${c.esc(p.id)}" value="${c.esc(c.s.rooms[p.id] || '')}" aria-label="${c.esc(p.name)} xonasi"></label>`).join('');
+      + `<input type="text" inputmode="numeric" maxlength="6" data-field="room" data-id="${c.esc(p.id)}" value="${c.esc(c.s.rooms[p.id] || p.room || '')}" aria-label="${c.esc(p.name)} xonasi"></label>`).join('');
     return `<div class="pg-screen staff"><p class="lead">Xona raqamlari</p>`
       + `<p class="st-small">${c.roomsDone}/${c.people.length} kiritildi. Kelgandan keyin 2 soat ichida (PLAN 4.6). Kompaniya mehmonxona roʻyxatini yuklashi ham mumkin.</p>`
       + `<div class="rooms">${rows}</div>${back()}</div>`;

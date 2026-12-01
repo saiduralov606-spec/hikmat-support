@@ -225,3 +225,10 @@ test('regressiya: NULL (guruhsiz odam, oila boshlig\'isiz) hech qachon «ruxsat�
   assert.match(await rpcError(users.leader, 'ack_incident', q(sos)), /forbidden/, 'boshqa guruh boshlig\'i — yo\'q');
   assert.match(await rpcError(users.jasur, 'ingest_event', `${q(randomUUID())}, 'sos', ${q(JSON.stringify({ personUid: loner }))}`), /forbidden/);
 });
+
+test('xona raqami: boshliq o\'z guruhiga yozadi, ziyoratchi to\'plamida ko\'rinadi; ziyoratchi yoza olmaydi', async () => {
+  await rpc(users.leader, 'staff_set_room', `${q(ids.jasur)}, ' 1206 '`);
+  assert.equal((await rpc(users.jasur, 'my_pack')).cities.makkah.hotel.room, '1206');
+  assert.match(await rpcError(users.muhabbat, 'staff_set_room', `${q(ids.jasur)}, '1'`), /forbidden/);
+  assert.match(await rpcError(users.leader, 'staff_set_room', `${q(ids.foreign)}, '1'`), /forbidden/);
+});
