@@ -49,6 +49,7 @@ docs/                   Arxitektura, qarorlar, yo'riqnomalar, PROJECT_STATE
 | `npm run texts` | Matnlar lug'ati, rang kontrasti, tugma chegaralari |
 | `npm run build` | `dist/web` (+ `dist/web/hamroh`), `dist/android`, `dist/prototype`, `dist/prototype-hamroh` |
 | `npm run check` | Hammasi birga (Vercel va CI shuni ishlatadi) |
+| `npm run serve` | Lokal koʻrish: http://localhost:8787 (build boʻlganda sahifa oʻzi yangilanadi) |
 
 ## Arxitektura tamoyillari
 

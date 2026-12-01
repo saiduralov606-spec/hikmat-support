@@ -9,7 +9,8 @@
     "texts:fix": "node tools/check_texts.cjs --fix",
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs --texts-only && node --test tests/*.test.mjs",
-    "check": "npm run texts && npm test && npm run build"
+    "check": "npm run texts && npm test && npm run build",
+    "serve": "node tools/serve.mjs"
   },
   "devDependencies": {
     "esbuild-wasm": "0.24.0"
