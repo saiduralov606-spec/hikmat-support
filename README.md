@@ -1,7 +1,7 @@
 # HIKMAT TRAVEL
 
 Ikki qism:
-1. **«Ҳамроҳ» — Umra ziyoratchilari xavfsizligi tizimi** (asosiy yo'nalish). Reja: [PLAN.md](PLAN.md). Hozir — Phase 0 prototipi (`/hamroh/`), internetsiz ishlaydi. Rollar: ziyoratchi (kirill, «АДАШДИМ», navigator, tavof), oila boshlig'i, boshliq, ro'yxatga olish punkti. QR topuvchi sahifasi: `/hamroh/t/`.
+1. **«Ҳамроҳ» — Umra ziyoratchilari xavfsizligi tizimi** (asosiy yo'nalish). Reja: [PLAN.md](PLAN.md). Haqiqiy rejim: Supabase (baza, RLS, bir martalik kod bilan kirish) — ulash: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md); admin panel `/hamroh/admin/`. Supabase ulanmaguncha yoki `?demo` bilan — sinov rejimi. Internetsiz ishlaydi. Rollar: ziyoratchi (kirill, «АДАШДИМ», navigator, tavof), oila boshlig'i, boshliq, ro'yxatga olish punkti. QR topuvchi sahifasi: `/hamroh/t/`.
 2. **Savdo:** Telegram Mini App, Android ilova va CRM. Bitta kod bazasi: Telegram ichida, brauzerda (Vercel) va Android ilovada (Capacitor) bir xil ishlaydi.
 
 **Android ilovani yuklab olish (savdo):** [HikmatTravel.apk](https://github.com/saiduralov606-spec/hikmat-support/releases/latest/download/HikmatTravel.apk)
@@ -30,12 +30,15 @@ app/                    Ilova (frontend)
                         runtime.js (rollar, mashq serveri)
     leader/ family/ enroll/  boshliq, oila boshlig'i, ro'yxatga olish punkti (shell/screen-app.js ustida)
     finder/             QR topuvchi sahifasi (/hamroh/t/)
+    admin/              admin panel (/hamroh/admin/): sayohat, shaharlar, guruhlar, odamlar (CSV), kodlar, holat
+    login/              kirish ekrani (bir martalik kod); hamroh-config.js — Supabase URL va ochiq kalit
+supabase/               migrations/0001_hamroh.sql (jadvallar, RLS, RPC), setup_admin.sql
     vendor/qrcode.js    qrcode-generator 1.4.4 (MIT)
     ui/                 ikonkalar va komponentlar
 bot/                    Bot matnlari lug'ati (texts.uz.json), tugmalar, profil
 crm/                    Google Sheets CRM sxemasi (Apps Script)
 mobile/                 Android (Capacitor): sozlama, ikonkalar, tayyorlash skripti
-tests/                  node:test — 89 ta test (savdo 27, Ҳамроҳ 62)
+tests/                  node:test — 106 ta test; baza va admin testlari haqiqiy Postgres'da (PGlite, faqat dev)
 tools/                  build.mjs, check_texts.cjs, fetch_osm.mjs (offline xarita: OpenStreetMap → JS, ODbL)
 docs/                   Arxitektura, qarorlar, yo'riqnomalar, PROJECT_STATE
 ```

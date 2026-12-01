@@ -3,6 +3,21 @@
 Oxirgi yangilanish: 2026-12-01. Vazifa faqat tekshirilgandan keyin "bajarildi" deb belgilanadi.
 
 ## Joriy holat
+- **2026-12-01 1-bosqich «haqiqiy server va login» — kod tayyor.** Egasi: «haqiqiy ilova kerak, juda sust — kuchaytiramiz»; sust tomonlari: dizayn, soxta ma'lumot, imkoniyatlar, telefonda ishlash; tartib: bosqichma-bosqich (server → dizayn → Android).
+  - **Baza (`supabase/migrations/0001_hamroh.sql`):**
+    - jadvallar, RLS va RPC;
+    - anonim sessiya + bir martalik kod (faqat xesh, 10 urinish/soat);
+    - qurilma bloklash;
+    - birinchi «Кетяпман» bosgan — hodisa egasi;
+    - dorilar faqat rozilik bilan.
+  - **Ilova:**
+    - `supabase-api.js` (fetch, ochiq kalit), `remote-backend.js` (polling);
+    - `trip-pack.js`, kirish ekrani (kirill), `runtime-real.js` (rol bo'yicha; internetsiz — saqlangan to'plam);
+    - boshliq xona raqamlarini serverga yozadi.
+  - **Admin panel `/hamroh/admin/`:** sayohat, shaharlar (mehmonxona xaritadan), uchrashuv darvozalari, guruhlar, odamlar (Excel/CSV, kirill avtomatik), rollar, oila boshlig'i, kodlar (brauzerda yaratiladi, chop etish), T−72 holat, bloklash.
+  - **Testlar: 106 ✅.** Baza (10), admin (3) va oxiridan oxirigacha (4) — haqiqiy Postgres'da (PGlite 0.5.16, faqat dev). Test topgan xavfsizlik xatosi: NULL mantiq sabab begona odam nomidan signal yuborish yoki «Кетяпман» bosish mumkin edi → tuzatildi, regressiya testi bor.
+  - **Kutilmoqda (egasi):** Supabase loyihasi — `docs/SUPABASE_SETUP.md`. Project URL va Publishable key `app/src/hamroh-config.js` ga yoziladi; maxfiy kalit hech qachon. **Haqiqiy Supabase'da hali sinalmagan.**
+  - **Keyingi bosqich:** dizayn (2), Android native (3).
 - **2026-12-01 Phase 0 prototipi kengaytirildi (egasi: «aytgan hamma narsani qo'sh, navigatorga o'xshash xarita»):**
   - **Navigator** va internetsiz ko'cha xaritasi: OpenStreetMap, ODbL. `tools/fetch_osm.mjs` → `app/src/pilgrim/map/`, Makka 130 KB + Madina 86 KB. Yo'l telefonning o'zida hisoblanadi (Dijkstra). «Чапга/ўнгга бурилинг» ko'rsatmalari bor. Aniqlik >50 m yoki Haram ichida bo'lsa yo'l ko'rsatilmaydi. Ziyoratchilardan faqat yashil darajaga (PLAN 7.1).
   - **Ziyoratchi:**

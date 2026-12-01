@@ -68,7 +68,63 @@ export async function createTestDb() {
     };
     return api;
   }
-  return { db, sql, rpcAs, fakeApi };
+  const PK = { trip_cities: ['trip_id', 'city'] };
+  const JSONB = new Set(['bus', 'meds', 'consent', 'forms']);
+  /** Admin uchun PostgREST o'rinbosari: jadval so'rovlari RLS bilan, admin rolida. */
+  function adminApi(uid) {
+    const claims = JSON.stringify({ sub: uid, role: 'authenticated' });
+    const asAdmin = (text, params) => serial(async () => {
+      await db.exec(`reset role; select set_config('request.jwt.claims', '${claims}', false); set role authenticated;`);
+      try {
+        return (await db.query(text, params)).rows;
+      } catch (e) {
+        throw new ApiError(e.message, { status: 400 });
+      } finally {
+        await db.exec("reset role; select set_config('request.jwt.claims', '', false);");
+      }
+    });
+    const where = (params, values) => {
+      const parts = [];
+      for (const [k, v] of Object.entries(params || {})) {
+        if (k === 'select' || k === 'order') continue;
+        values.push(String(v).replace(/^eq\./, ''));
+        parts.push(`${k} = $${values.length}`);
+      }
+      return parts.length ? ` where ${parts.join(' and ')}` : '';
+    };
+    const val = (k, v) => (JSONB.has(k) && v != null ? JSON.stringify(v) : v);
+    return {
+      hasSession: () => true,
+      async signInWithPassword() {},
+      async signOut() {},
+      rpc: (fn, args) => rpcAs(uid, fn, args),
+      select(table, params = {}) {
+        const values = [];
+        const order = params.order ? ` order by ${params.order.split(',').map((o) => o.replace('.desc', ' desc')).join(', ')}` : '';
+        return asAdmin(`select ${params.select || '*'} from public.${table}${where(params, values)}${order}`, values);
+      },
+      async insert(table, rows, { upsert = false } = {}) {
+        const out = [];
+        for (const row of rows) {
+          const cols = Object.keys(row);
+          const conflict = upsert && PK[table] ? ` on conflict (${PK[table].join(', ')}) do update set ${cols.map((c) => `${c} = excluded.${c}`).join(', ')}` : '';
+          const placeholders = cols.map((c, i) => `$${i + 1}`).join(', ');
+          out.push(...await asAdmin(`insert into public.${table} (${cols.join(', ')}) values (${placeholders})${conflict} returning *`, cols.map((c) => val(c, row[c]))));
+        }
+        return out;
+      },
+      update(table, filter, patch) {
+        const cols = Object.keys(patch);
+        const values = cols.map((c) => val(c, patch[c]));
+        return asAdmin(`update public.${table} set ${cols.map((c, i) => `${c} = $${i + 1}`).join(', ')}${where(filter, values)} returning *`, values);
+      },
+      remove(table, filter) {
+        const values = [];
+        return asAdmin(`delete from public.${table}${where(filter, values)}`, values);
+      },
+    };
+  }
+  return { db, sql, rpcAs, fakeApi, adminApi };
 }
 
 /** Tez sozlash: kompaniya, sayohat, shaharlar, guruh, odamlar va ularning kodlari. */

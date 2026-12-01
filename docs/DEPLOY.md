@@ -33,7 +33,11 @@ https://github.com/saiduralov606-spec/hikmat-support/releases/latest/download/Hi
 Hozirgi APK'lar **sinov (debug) imzosi** bilan. Doimiy kalit sozlangach, mijozlar ilovani o'chirmasdan yangilay oladi.
 Kalit yaratish va GitHub Secrets'ga qo'shish (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) — alohida birga qilamiz. Kalitni yo'qotmang: usiz ilovani yangilab bo'lmaydi.
 
-## 4. «Ҳамроҳ» — ziyoratchi ilovasi (Phase 0 prototipi)
+## 4. «Ҳамроҳ» — ziyoratchi ilovasi
+
+**Haqiqiy rejim** (kod bilan kirish, signal boshliqqa yetadi, admin panel): avval [SUPABASE_SETUP.md](SUPABASE_SETUP.md) bo'yicha Supabase'ni ulang. Admin panel: `https://<sayt>/hamroh/admin/`. Ulanmaguncha quyidagi sinov rejimi ishlaydi (`?demo` — har doim sinov).
+
+### Sinov rejimi (Phase 0 prototipi)
 
 Vercel'ga joylangach manzil: `https://<sizning-manzil>.vercel.app/hamroh/`. Alohida sozlash shart emas, hammasi `vercel.json` da.
 

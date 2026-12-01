@@ -111,7 +111,7 @@ async function main() {
   console.log(`✅ dist/web       app.js ${kb(appJs)} · app.css ${kb(appCss)}`);
   console.log(`✅ dist/android   (Telegram SDK'siz)`);
   console.log(`✅ dist/prototype index.html ${kb(prototype)}`);
-  console.log(`✅ dist/web/hamroh app.js ${kb(pilgrim.js)} · app.css ${kb(pilgrim.css)} · sw ${pilgrim.version} · t/finder.js ${kb(pilgrim.finderJs)}`);
+  console.log(`✅ dist/web/hamroh app.js ${kb(pilgrim.js)} · app.css ${kb(pilgrim.css)} · sw ${pilgrim.version} · t/finder.js ${kb(pilgrim.finderJs)} · admin ${kb(pilgrim.adminJs)}`);
   console.log(`✅ dist/prototype-hamroh index.html ${kb(pilgrim.prototype)}`);
 }
 
@@ -124,7 +124,7 @@ const inline = (html, css, js) => html.replace('__CSS__', () => css).replace('__
  * dist/prototype-hamroh    — bitta HTML fayl: telefon ramkasi + sinovchi paneli
  */
 async function buildPilgrim(esbuild) {
-  const [js, protoJs, css, protoCss, html, protoHtml, manifest, swTemplate, finderJs, finderHtml] = await Promise.all([
+  const [js, protoJs, css, protoCss, html, protoHtml, manifest, swTemplate, finderJs, finderHtml, adminJs, adminCss, adminHtml] = await Promise.all([
     bundleJs(esbuild, 'app/src/pilgrim/main.js'),
     bundleJs(esbuild, 'app/src/pilgrim/main-prototype.js'),
     minifyCss(esbuild, ['app/styles/pilgrim.css', 'app/styles/pilgrim-facilitator.css']),
@@ -135,6 +135,9 @@ async function buildPilgrim(esbuild) {
     readFile(P('app/pilgrim-sw.js'), 'utf8'),
     bundleJs(esbuild, 'app/src/finder/main.js'),
     readFile(P('app/finder.html'), 'utf8'),
+    bundleJs(esbuild, 'app/src/admin/main.js'),
+    minifyCss(esbuild, ['app/styles/admin.css']),
+    readFile(P('app/admin.html'), 'utf8'),
   ]);
   const dir = 'dist/web/hamroh';
   const icons = [];
@@ -155,6 +158,11 @@ async function buildPilgrim(esbuild) {
   await mkdir(P(dir, 't'), { recursive: true });
   await writeFile(P(dir, 't/index.html'), finderHtml);
   await writeFile(P(dir, 't/finder.js'), finderJs);
+  // Admin panel: /hamroh/admin/ (kompyuter uchun; service worker'ga kirmaydi)
+  await mkdir(P(dir, 'admin'), { recursive: true });
+  await writeFile(P(dir, 'admin/index.html'), adminHtml);
+  await writeFile(P(dir, 'admin/admin.js'), adminJs);
+  await writeFile(P(dir, 'admin/admin.css'), adminCss);
 
   const prototype = inline(protoHtml, protoCss, protoJs);
   // artifact.html — Claude Artifact uchun: <!doctype>/<html>/<head>/<body> o'ramasiz (ularni platforma qo'shadi).
@@ -167,7 +175,7 @@ async function buildPilgrim(esbuild) {
   await mkdir(P('dist/prototype-hamroh'), { recursive: true });
   await writeFile(P('dist/prototype-hamroh/index.html'), prototype);
   await writeFile(P('dist/prototype-hamroh/artifact.html'), artifact);
-  return { js, css, version, prototype, finderJs };
+  return { js, css, version, prototype, finderJs, adminJs };
 }
 
 main().catch((error) => { console.error('❌', error.message); process.exit(1); });
