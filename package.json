@@ -13,6 +13,7 @@
     "serve": "node tools/serve.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
     "esbuild-wasm": "0.24.0"
   },
   "engines": {
