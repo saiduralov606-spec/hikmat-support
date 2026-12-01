@@ -3,6 +3,15 @@
 Oxirgi yangilanish: 2026-12-01. Vazifa faqat tekshirilgandan keyin "bajarildi" deb belgilanadi.
 
 ## Joriy holat
+- **2026-12-01 Phase 0 prototipi («Ҳамроҳ», ziyoratchi ekrani) tayyor:** `app/src/pilgrim/`, `/hamroh/` (Vercel), `dist/prototype-hamroh` (bitta fayl).
+  - Ekranlar: bosh ekran (5 element), «АДАШДИМ» oqimi (bitta bosish → 5 s sanoq → yuborish; internet yo'q → qo'ng'iroq; «МАЗАМ ЙЎҚ», «КЎРСАТИШ», «Нимани кўряпсиз?»), mehmonxona kartasi va uchrashuv joyi.
+  - Yozuv: kirill + lotin, qo'lda yozilgan. Arabcha kartalar erkak va ayol shaklida.
+  - Offline: service worker; yangilanish SOS paytida hech qachon faollashmaydi. Ochiq SOS ilova qayta ochilsa ham saqlanadi.
+  - Yuborish: navbat (outbox) noyob ID bilan, hech bir SOS yo'qolmaydi.
+  - Sinov: sinovchi paneli («МАШҚ» belgisini 3 marta bosish) to'xtash mezoni 2 ni o'lchaydi.
+  - Server yo'q — mashq serveri.
+  - Tekshiruv: 64 test ✅ (37 yangi); 15 ta skrinshot iPhone SE o'lchamida (375×667, matn 1,25/1,5/1,75); yig'ilgan bundle localhost'da Edge'da ochildi, service worker o'rnatildi, «✓ Тайёр» chiqdi.
+  - **Haqiqiy iPhone va Android'da hali sinalmagan.** Arabcha matnlarni hali ona tili arab bo'lgan odam tekshirmagan.
 - **2026-12-01 PLAN.md 1.0:** xavfsizlik ilovasi «Hamroh» rejasi jamoa bilan ikki turda ko'rib chiqildi (tanqidchi 0.9 ga C+ berdi; 12 e'tiroz va ziyoratchining 5 tuzatishi hal qilindi). Asosiy o'zgarishlar: 24/7 navbatchi markaz + bitta ishonch raqami; «АДАШДИМ» — bitta bosish + 5 s, avval yuboradi, internetsiz — qo'ng'iroq; signal parallel (ayolda — ayol yordamchiga); ixcham MVP ~10 hafta; to'xtash mezonlari (PLAN 14.2). **Kompaniya qarorlari H1–H13 va 13 savol kutilmoqda** (PLAN 17). Keyingi qadam: Phase 0 prototipi (ziyoratchi ekrani + SOS oqimi, kirill, offline, serversiz) — keksalar sinovi uchun.
 - **2026-11-30 yangi yo'nalish:** egasi demodan PRODUCTION ga o'tishni so'radi (bosqichlar A–G). Bot: @Hikmat_support_bot (Menu Button «Ilova» → Netlify demo). n8n — **n8n Cloud** (D1 hal bo'ldi). Phase A (audit) va B (arxitektura): `docs/PHASE_AB_AUDIT_ARCHITECTURE.md` — **tasdiq va B1–B9 qarorlari kutilmoqda**. P0: A-01 token, A-02 jonli botda demo (so'rovlar saqlanmaydi), A-03 test/prod ajratilmagan.
 - **2026-11-30 dizayn v2** ("tun va oltin", Manrope/Inter, chiziqli ikonkalar, admin panel: bosh panel, leadlar, paketlar, paket tahriri + nashr qoidalari, "ishga tushish kuni" holati, barcha ekranlar galereyasi) — prototip artifactida (v3). Testlar: 23 ekran × 2 rejim, XSS, RBAC, nashr qoidasi ✅; Edge headless skrinshot bilan vizual tekshiruv.
@@ -83,4 +92,7 @@ Izoh: D2–D4, D6–D8 egasining 2026-11-30 dagi "boshla" javobi asosida tavsiya
 | 2026-11-30 | Google'da `testIdMethod` (2-urinish) | ✅ 10/10 noyob ID, TST-000001 … TST-000010 ketma-ket |
 | 2026-11-30 | `tools/check_texts.js` | ✅ 313 kalit; placeholder, HTML, uzunlik, qo'lda narx/sana yo'q; hujjat va prototipdagi barcha havolalar mavjud; callback max 34/64 bayt; BotFather chegaralari; 17 rang jufti WCAG AA (≥ 4.5) |
 | 2026-11-30 | Prototip smoke-test (node, soxta DOM) | ✅ 19 ekran/holat; forma validatsiyasi (rozilik, ism, telefon normallashtirish); AI javobida muddati o'tgan paket yo'q; sales_agent RBAC |
+| 2026-12-01 | `npm run check` (Ҳамроҳ qo'shilgach) | ✅ 64/64 test: SOS holat mashinasi, outbox (qayta urinish, saqlanish, idempotentlik), ilova oqimlari (internet bor/yo'q, ayol/erkak, kirill/lotin, escape, qayta ochilish) |
+| 2026-12-01 | Ҳамроҳ vizual tekshiruv (Edge headless, 375×667) | ✅ 15 holat; topilgan va tuzatilgan: 1,75 o'lchamda «АДАШДИМ»/ism/«МЕҲМОНХОНАМ» sig'masdi, raqam 2 qatorga bo'linardi |
+| 2026-12-01 | Ҳамроҳ bundle localhost'da (Edge) | ✅ service worker o'rnatildi, «✓ Тайёр — интернетсиз ҳам ишлайди». Haqiqiy telefonda — keyin |
 | 2026-11-30 | Telegram demo smoke-test (soxta Telegram.WebApp) | ✅ yuqoridagilar + MainButton/BackButton boshqaruvi, mavzu ranglari, `startapp` → paket, ism initData'dan, haptic, demoda prototip izohlari yo'q. Haqiqiy telefonda — egasi tekshiradi |

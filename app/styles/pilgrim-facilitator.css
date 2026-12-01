@@ -1,0 +1,24 @@
+/* Sinovchi paneli (Phase 0). px'da — ziyoratchi ekranining matn o'lchamiga bog'liq emas. Yorug' fon: xodim uchun. */
+#facilitator{font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1B1F27}
+.fac{display:flex;flex-direction:column;gap:12px;padding:14px;background:#F5F7FA;color:#1B1F27}
+.fac.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85vh;overflow-y:auto;border-radius:16px 16px 0 0;
+  box-shadow:0 -12px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.fac.panel{border-radius:16px;border:1px solid #DCE1E8}
+.fac-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+.fac-x{width:40px;height:40px;border-radius:50%;background:#E4E8EE;font-size:18px;text-align:center}
+.fac-note{margin:0;font-size:12.5px;color:#4A5260;background:#FBF0DC;border-radius:10px;padding:8px 10px}
+.fac-group{display:flex;flex-direction:column;gap:6px}
+.fac-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4A5260}
+.fac-seg,.fac-row{display:flex;flex-wrap:wrap;gap:6px}
+.fac button{font:inherit;cursor:pointer}
+.fac-seg button,.fac-row button,.fac-reset,.fac-task button,.fac-group>button{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid #C9D0DA;background:#fff;color:#1B1F27;font-weight:600}
+.fac-seg button[aria-pressed="true"]{background:#0E1A2B;color:#fff;border-color:#0E1A2B}
+.fac button[disabled]{opacity:.45;cursor:default}
+.fac-task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:10px;background:#E4F3EA}
+.fac-timer{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto}
+.fac-sum{margin:0;font-weight:700}
+.fac-sum.ok{color:#1A6E45} .fac-sum.bad{color:#A8231C}
+.fac-results,.fac-log{margin:0;padding-left:18px;font-size:13px}
+.fac-results li.ok{color:#1A6E45} .fac-results li.bad{color:#A8231C}
+.fac-muted{margin:0;color:#4A5260}
+.fac-reset{align-self:flex-start}

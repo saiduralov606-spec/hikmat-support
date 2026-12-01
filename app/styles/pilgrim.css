@@ -1,0 +1,167 @@
+/* Ҳамроҳ — ziyoratchi ilovasi (PLAN 6.1). Qora fonda oq/sariq, katta raqamlar, tugmalar ≥64px.
+   O'lchamlar rem'da: --text-scale (1,25 · 1,5 · 1,75; 60+ uchun 1,5) butun ekranni kattalashtiradi.
+   Ko'rsatish kartalari — oq fonda qora (begona odam o'qiydi). Ilova o'zi ovoz chiqarmaydi. */
+:root{
+  --text-scale:1.5;
+  --bg:#000; --fg:#fff; --muted:#D3D7DD; --panel:#14171C; --line:#3B414A;
+  --sos:#B3121A; --sos-2:#8A0D13; --sos-bg:#1E0507;
+  --ok:#35C47A; --ok-bg:#0B2617; --warn:#FFC93C; --warn-bg:#2B2107; --gold:#D6A84F;
+  --paper:#fff; --ink:#0A0A0A;
+  --ava-family:#D6A84F; --ava-leader:#8DBBFF; --ava-assistant:#F5AACB; --ava-desk:#9FE5BF;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Noto Sans","Segoe UI",Arial,sans-serif;
+  --font-ar:"Geeza Pro","SF Arabic","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:calc(100% * var(--text-scale));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:500 1rem/1.35 var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid var(--warn);outline-offset:3px}
+button[disabled]{opacity:.45;cursor:default}
+p{margin:0}
+.art{display:block;flex:none}
+
+.pg{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.pg-screen{flex:1;display:flex;flex-direction:column;gap:.625rem;container-type:inline-size;
+  padding:max(.625rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
+.pg-screen.center{justify-content:center;align-items:center;text-align:center;gap:1.25rem}
+
+/* ---------- Bosh ekran ---------- */
+.pg-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.25rem}
+.pg-me{font-size:.875rem;font-weight:700;color:var(--muted)}
+.pg-drill{font-size:.6875rem;font-weight:900;letter-spacing:.1em;min-height:2.25rem;padding:0 .75rem;border:2px solid var(--warn);border-radius:999px;color:var(--warn)}
+
+.sos-btn{flex:1.4 1 5.25rem;min-height:5.25rem;border-radius:1.25rem;background:var(--sos);color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;text-align:center;
+  box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--sos)}
+.sos-btn:active{background:var(--sos-2);transform:scale(.985)}
+.sos-label{font-size:2.125rem;font-size:min(2.125rem,14cqi);font-weight:900;letter-spacing:.04em;line-height:1.05}
+.sos-hint{font-size:.875rem;font-weight:700}
+
+.people{display:flex;flex-direction:column;gap:.5rem}
+.person{display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.5rem;padding:.375rem .5rem .375rem .625rem;
+  border-radius:1rem;background:var(--panel);border:2px solid var(--line)}
+.person:active{border-color:var(--ok)}
+.pname{flex:1;min-width:0;font-size:1.1875rem;font-size:min(1.1875rem,8cqi);font-weight:800;line-height:1.15;overflow-wrap:break-word}
+.callic{flex:none;width:2.875rem;height:2.875rem;width:min(2.875rem,15cqi);height:min(2.875rem,15cqi);border-radius:50%;background:var(--ok);color:#000;display:grid;place-items:center}
+.callic .art{width:1.375rem;height:1.375rem}
+
+.ava{flex:none;width:2.625rem;height:2.625rem;width:min(2.625rem,14cqi);height:min(2.625rem,14cqi);border-radius:50%;display:grid;place-items:center;
+  font-weight:900;font-size:1.1875rem;color:#000;background:var(--ava-desk)}
+.ava.family{background:var(--ava-family)} .ava.leader{background:var(--ava-leader)}
+.ava.assistant{background:var(--ava-assistant)} .ava.desk{background:var(--ava-desk)}
+.ava.lg{width:3.5rem;height:3.5rem;font-size:1.5rem}
+.ava.xl{width:5.5rem;height:5.5rem;font-size:2.25rem}
+
+.tile{flex:1 1 4rem;display:flex;align-items:center;gap:.75rem;width:100%;min-height:4rem;padding:.5rem .75rem;
+  border-radius:1rem;background:var(--panel);border:2px solid var(--line)}
+.tile:active{border-color:var(--gold)}
+.tile .art{width:2.25rem;height:2.25rem;width:min(2.25rem,13cqi);height:min(2.25rem,13cqi);color:var(--gold)}
+.tile-txt{display:flex;flex-direction:column;min-width:0;overflow-wrap:break-word}
+.tile-txt b{font-size:1.1875rem;font-size:min(1.1875rem,7.5cqi);font-weight:900;line-height:1.1}
+.tile-txt small{font-size:.9375rem;font-weight:700;color:var(--muted);line-height:1.2}
+.tile-txt .big{font-size:1.5rem;font-size:min(1.5rem,10cqi);color:var(--warn)}
+
+/* ---------- Sanoq ---------- */
+.count{justify-content:center;align-items:center;text-align:center;gap:1rem;background:var(--sos-bg)}
+.faces{display:flex;gap:.5rem;justify-content:center}
+.count-title{font-size:1.5rem;font-weight:900;line-height:1.2}
+.ring{width:8.5rem;height:8.5rem;border-radius:50%;border:.5rem solid var(--sos);display:grid;place-items:center;
+  font-size:4.25rem;font-weight:900;animation:pg-pulse 1s ease-in-out infinite}
+.count-to{font-size:1rem;color:var(--muted);font-weight:700;max-width:22rem}
+.ghost-btn{width:100%;max-width:22rem;min-height:4rem;margin-top:.5rem;border-radius:1rem;border:2px solid var(--muted);
+  font-size:1.0625rem;font-weight:800;text-align:center}
+@keyframes pg-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+/* ---------- SOS ochiq ---------- */
+.status{display:flex;flex-direction:column;gap:.5rem;padding:.875rem;border-radius:1rem;background:var(--panel);border:3px solid var(--line)}
+.status.ok{border-color:var(--ok);background:var(--ok-bg)}
+.status.warn{border-color:var(--warn);background:var(--warn-bg)}
+.st-title{font-size:1.4375rem;font-weight:900;line-height:1.2}
+.st-text{font-size:1.0625rem;font-weight:700;line-height:1.3}
+.st-small{font-size:.875rem;color:var(--muted);font-weight:600}
+.owner{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.big-call{display:flex;align-items:center;justify-content:center;gap:.625rem;min-height:4.5rem;border-radius:1rem;
+  background:var(--ok);color:#000;font-size:1.3125rem;font-weight:900;text-align:center;padding:.5rem}
+.big-call .art{width:1.75rem;height:1.75rem}
+.voice{display:flex;align-items:center;gap:.5rem;min-height:3.25rem;padding:0 1rem;border-radius:1rem;border:2px solid var(--gold);color:var(--gold);font-weight:800}
+.voice .art{width:1.25rem;height:1.25rem}
+.quote{font-size:1.125rem;font-weight:700;line-height:1.35;padding:.625rem .875rem;border-left:4px solid var(--gold);background:var(--panel);border-radius:0 .75rem .75rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:4.75rem;padding:.5rem;
+  border-radius:1rem;font-size:1rem;font-weight:900;text-align:center;line-height:1.1}
+.act .art{width:1.875rem;height:1.875rem}
+.act.med{background:#fff;color:var(--sos)}
+.act.show{background:var(--warn);color:#000}
+.seen{display:flex;flex-direction:column;gap:.5rem}
+.seen-q{font-size:1.125rem;font-weight:800}
+.seen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.seen-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:5rem;padding:.375rem;
+  border-radius:.875rem;background:var(--panel);border:2px solid var(--line);font-size:.875rem;font-weight:800;text-align:center;line-height:1.1}
+.seen-t .art{width:2.25rem;height:2.25rem;color:var(--gold)}
+.seen-t.unknown{grid-column:1/-1;flex-direction:row;gap:.625rem;min-height:4rem;font-size:1.25rem;border-color:var(--muted)}
+.seen-t.unknown .art{color:var(--fg)}
+.seen-done{font-size:1rem;font-weight:800;color:var(--ok)}
+
+/* ---------- Ko'rsatish kartalari ---------- */
+.lead{font-size:1.25rem;font-weight:900;color:var(--warn);line-height:1.2}
+.paper{display:flex;flex-direction:column;gap:.375rem;padding:.875rem 1rem 1rem;border-radius:1rem;background:var(--paper);color:var(--ink)}
+.paper .tag{align-self:flex-start}
+.ar{font-family:var(--font-ar);direction:rtl;text-align:right;font-size:1.25rem;line-height:1.55;font-weight:700}
+.ar.lg{font-size:1.4375rem}
+.ar.xl{font-size:2rem;font-size:min(2rem,11cqi);font-weight:800;line-height:1.35}
+.en{direction:ltr;text-align:left;font-size:.9375rem;line-height:1.35}
+.en.lg{font-size:1.25rem}
+.en.b,.b{font-weight:800}
+.num{direction:ltr;text-align:center;white-space:nowrap;font-size:1.875rem;font-size:min(1.875rem,10cqi);font-weight:900;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.num.sm{font-size:1.25rem;font-size:min(1.25rem,6.5cqi)}
+.num.xl{font-size:2.5rem;font-size:min(2.5rem,14cqi)}
+.id{font-size:.8125rem;color:#444;text-align:center;font-weight:700}
+.hr{height:2px;background:#DADDE1;margin:.25rem 0}
+.paper-art{color:#333;align-self:center}
+.paper-art .art{width:3.5rem;height:3.5rem}
+.med-icon{color:var(--sos);align-self:center}
+.med-icon .art{width:3.5rem;height:3.5rem}
+.tag{display:inline-block;font-size:.6875rem;font-weight:900;letter-spacing:.08em;padding:.125rem .5rem;border-radius:.375rem;background:#FFE08A;color:#000}
+.room-line{font-size:1.25rem;font-weight:900;text-align:center}
+.st-line{font-size:1rem;font-weight:800;text-align:center}
+.st-line.ok{color:var(--ok)} .st-line.warn{color:var(--warn)}
+.back{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:4rem;margin-top:auto;border-radius:1rem;
+  border:2px solid var(--muted);font-size:1.125rem;font-weight:800}
+.back .art{width:1.5rem;height:1.5rem}
+
+/* ---------- Uchrashuv joyi ---------- */
+.meet{text-align:center;align-items:center}
+.gate-big{position:relative;color:var(--gold)}
+.gate-big .art{width:9rem;height:9rem;width:min(9rem,40cqi);height:min(9rem,40cqi)}
+.gate-n{position:absolute;left:0;right:0;top:44%;font-size:2.25rem;font-size:min(2.25rem,10cqi);font-weight:900;color:var(--warn)}
+.meet-gate{font-size:2.25rem;font-size:min(2.25rem,13cqi);font-weight:900;color:var(--warn);line-height:1.1}
+.meet-ar{font-family:var(--font-ar);font-size:1.5rem;font-weight:800}
+.meet-name{font-size:1.125rem;font-weight:800}
+.meet-hint{font-size:1.0625rem;color:var(--muted);font-weight:700}
+.meet-hold{font-size:1.125rem;font-weight:900;color:var(--ok)}
+.meet .back{width:100%}
+
+/* ---------- Topildi, tayyorlik ---------- */
+.found{background:var(--ok-bg)}
+.found .art,.ready .art{width:6.5rem;height:6.5rem;color:var(--ok)}
+.found-title{font-size:2rem;font-weight:900}
+.primary{min-height:4.5rem;min-width:min(16rem,100%);padding:0 1.5rem;border-radius:1rem;background:var(--ok);color:#000;font-size:1.3125rem;font-weight:900;text-align:center}
+.spinner{width:4rem;height:4rem;border-radius:50%;border:.375rem solid var(--line);border-top-color:var(--gold);animation:pg-spin 1s linear infinite}
+@keyframes pg-spin{to{transform:rotate(360deg)}}
+
+/* ---------- Qo'ng'iroq oynasi ---------- */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  padding:1.5rem;text-align:center;background:#05070A}
+.ov-name{font-size:1.75rem;font-weight:900}
+.ov-state{font-size:1.125rem;color:var(--muted);font-weight:700;animation:pg-blink 1.6s ease-in-out infinite}
+.ov-note{font-size:.9375rem;color:var(--warn);font-weight:800;max-width:20rem}
+.end{min-height:4.5rem;min-width:12rem;margin-top:1rem;border-radius:999px;background:var(--sos);color:#fff;font-size:1.25rem;font-weight:900;text-align:center}
+@keyframes pg-blink{50%{opacity:.45}}
+
+.noscript{padding:1.5rem;font-size:1.25rem}
+
+@media (prefers-reduced-motion:reduce){.ring,.ov-state,.spinner{animation:none}}

@@ -33,7 +33,27 @@ https://github.com/saiduralov606-spec/hikmat-support/releases/latest/download/Hi
 Hozirgi APK'lar **sinov (debug) imzosi** bilan. Doimiy kalit sozlangach, mijozlar ilovani o'chirmasdan yangilay oladi.
 Kalit yaratish va GitHub Secrets'ga qo'shish (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) — alohida birga qilamiz. Kalitni yo'qotmang: usiz ilovani yangilab bo'lmaydi.
 
-## 4. Hozirgi rejim: "ishga tushish kuni"
+## 4. «Ҳамроҳ» — ziyoratchi ilovasi (Phase 0 prototipi)
+
+Vercel'ga joylangach manzil: `https://<sizning-manzil>.vercel.app/hamroh/`. Alohida sozlash shart emas, hammasi `vercel.json` da.
+
+**Bu prototip:** ma'lumotlar NAMUNA (xayoliy mehmonxona va odamlar). Hech qayerga signal ketmaydi, qo'ng'iroq qilinmaydi. Maqsad — keksalar bilan sinov (PLAN 13, to'xtash mezoni 2).
+
+**iPhone'ga o'rnatish (Safari):**
+1. Manzilni oching.
+2. Pastdagi **Ulashish** tugmasini bosing.
+3. **«Bosh ekranga qo'shish»** (Add to Home Screen) → **Qo'shish**.
+4. Bosh ekrandagi «Ҳамроҳ» belgisidan oching. «✓ Тайёр — интернетсиз ҳам ишлайди» chiqqach, ilova internetsiz ishlaydi.
+
+**Android (Chrome):** manzilni oching → ⋮ → **«Bosh ekranga qo'shish»** yoki **«Ilovani o'rnatish»**.
+
+**Sinovchi paneli:** yuqoridagi «МАШҚ» belgisini 3 marta tez bosing. Panelda quyidagilar bor:
+- ziyoratchini tanlash (ayol yoki erkak), yozuv va matn o'lchami;
+- «internet yo'q» holatini yoqish;
+- navbatchi tomonidan «kelyapti» va «topildi» deb belgilash;
+- vaqtni o'lchash: SOS ≤60 s, mehmonxona kartasi ≤15 s.
+
+## 5. Hozirgi rejim: "ishga tushish kuni"
 
 `app/src/config.js` da `apiBase` bo'sh — ilova soxta paket yoki narx ko'rsatmaydi, mijoz faqat qo'ng'iroq qiladi yoki Telegram'da yozadi.
 Kontaktlar (`contacts.phone`, `contacts.telegram`) — egasi bergan qiymatlar; rasmiyligini tasdiqlang.

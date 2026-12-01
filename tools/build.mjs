@@ -8,10 +8,12 @@
  * dist/web       — Vercel (Telegram Mini App + brauzer)
  * dist/android   — Capacitor (Telegram SDK'siz)
  * dist/prototype — bitta HTML fayl (dizaynni ko'rib chiqish uchun)
+ * dist/web/hamroh, dist/prototype-hamroh — «Ҳамроҳ» ziyoratchi ilovasi (buildPilgrim)
  */
 import { readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...parts) => join(ROOT, ...parts);
@@ -103,11 +105,56 @@ async function main() {
   await writeFile(P('dist/prototype/index.html'), prototype);
   await copyFile(P('brand/logo_clean_192.png'), P('dist/prototype/logo.png'));
 
+  const pilgrim = await buildPilgrim(esbuild);
+
   if (typeof esbuild.stop === 'function') await esbuild.stop();
-  const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(1)} KB`;
   console.log(`✅ dist/web       app.js ${kb(appJs)} · app.css ${kb(appCss)}`);
   console.log(`✅ dist/android   (Telegram SDK'siz)`);
   console.log(`✅ dist/prototype index.html ${kb(prototype)}`);
+  console.log(`✅ dist/web/hamroh app.js ${kb(pilgrim.js)} · app.css ${kb(pilgrim.css)} · sw ${pilgrim.version}`);
+  console.log(`✅ dist/prototype-hamroh index.html ${kb(pilgrim.prototype)}`);
+}
+
+const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(1)} KB`;
+const inline = (html, css, js) => html.replace('__CSS__', () => css).replace('__JS__', () => js.replace(/<\/script/gi, '<\\/script'));
+
+/**
+ * «Ҳамроҳ» — ziyoratchi ilovasi (PLAN 13, Phase 0 prototipi).
+ * dist/web/hamroh          — telefon uchun (Vercel /hamroh/), service worker bilan offline
+ * dist/prototype-hamroh    — bitta HTML fayl: telefon ramkasi + sinovchi paneli
+ */
+async function buildPilgrim(esbuild) {
+  const [js, protoJs, css, protoCss, html, protoHtml, manifest, swTemplate] = await Promise.all([
+    bundleJs(esbuild, 'app/src/pilgrim/main.js'),
+    bundleJs(esbuild, 'app/src/pilgrim/main-prototype.js'),
+    minifyCss(esbuild, ['app/styles/pilgrim.css', 'app/styles/pilgrim-facilitator.css']),
+    minifyCss(esbuild, ['app/styles/pilgrim.css', 'app/styles/pilgrim-facilitator.css', 'app/styles/pilgrim-prototype.css']),
+    readFile(P('app/pilgrim.html'), 'utf8'),
+    readFile(P('app/pilgrim-prototype.html'), 'utf8'),
+    readFile(P('app/pilgrim.webmanifest'), 'utf8'),
+    readFile(P('app/pilgrim-sw.js'), 'utf8'),
+  ]);
+  const dir = 'dist/web/hamroh';
+  const icons = [];
+  for (const [from, to] of ASSETS) icons.push([await readFile(P(from)), to]);
+  // Versiya — fayllar mazmunidan: biror fayl o'zgarsa, telefonlar yangi to'plamni yuklaydi.
+  const hash = createHash('sha256');
+  for (const part of [html, js, css, manifest]) hash.update(part);
+  for (const [bytes] of icons) hash.update(bytes);
+  const version = hash.digest('hex').slice(0, 12);
+  const files = ['./', 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', ...ASSETS.map(([, to]) => to)];
+  const swSource = swTemplate.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
+  if (swSource.includes('__')) throw new Error('pilgrim-sw.js: to\'ldirilmagan belgi qoldi');
+  const { code: sw } = await esbuild.transform(swSource, { loader: 'js', minify: true, target: JS_TARGET, charset: 'utf8', legalComments: 'none' });
+
+  await writeOut(dir, { 'index.html': html, 'app.js': js, 'app.css': css, 'manifest.webmanifest': manifest, 'sw.js': sw });
+  for (const [bytes, to] of icons) await writeFile(P(dir, to), bytes);
+
+  const prototype = inline(protoHtml, protoCss, protoJs);
+  await rm(P('dist/prototype-hamroh'), { recursive: true, force: true });
+  await mkdir(P('dist/prototype-hamroh'), { recursive: true });
+  await writeFile(P('dist/prototype-hamroh/index.html'), prototype);
+  return { js, css, version, prototype };
 }
 
 main().catch((error) => { console.error('❌', error.message); process.exit(1); });

@@ -1,0 +1,18 @@
+/* Prototip sahifasi: telefon ramkasi + sinovchi paneli yonma-yon. Faqat dist/prototype-hamroh uchun. */
+body.proto{background:#E9EDF2;color:#1B1F27;min-height:100vh}
+.proto-head{max-width:1040px;margin:0 auto;padding:20px 20px 8px;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.proto-head h1{margin:0 0 4px;font-size:20px;line-height:1.25}
+.proto-head p{margin:0;color:#4A5260;max-width:70ch}
+.proto-wrap{max-width:1040px;margin:0 auto;padding:12px 20px 32px;display:grid;grid-template-columns:auto minmax(280px,1fr);gap:24px;align-items:start}
+/* transform — ramka ichidagi position:fixed (qo'ng'iroq oynasi) ramkaga nisbatan joylashadi;
+   aylantirish ichki qatlamda, shuning uchun oyna doim ko'rinadigan joyda qoladi */
+.frame{width:390px;height:800px;border:12px solid #111;border-radius:44px;overflow:hidden;background:#000;transform:translateZ(0);
+  box-shadow:0 24px 60px -20px rgba(16,24,40,.55)}
+.frame-scroll{height:100%;overflow-y:auto;overflow-x:hidden}
+.frame .pg{min-height:100%}
+#facilitator{position:sticky;top:12px}
+@media (max-width:760px){
+  .proto-wrap{grid-template-columns:1fr;padding:8px 8px 24px}
+  .frame{width:100%;max-width:390px;height:740px;margin:0 auto;border-width:8px;border-radius:32px}
+  #facilitator{position:static}
+}
