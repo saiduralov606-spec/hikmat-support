@@ -6,15 +6,21 @@ import { reduceSos, initialSos, isOpen, secondsLeft, STATUS } from '../domain/so
 import { createTx, SCRIPTS } from './texts.js';
 import { VIEWS } from './views/index.js';
 import { callOverlay } from './views/parts.js';
+import { upcoming, initialCounter, reduceCounter } from '../domain/reminders.js';
+import { prayerTimes, CITY_COORDS, saudiClock, parseHM } from '../core/prayer-times.js';
+import { buildGraph, guide } from '../domain/navigation.js';
+import { MAPS, ZOOMS, projection, fitView, mapSvg, findGate } from './map/render.js';
 
 export const SCALES = Object.freeze([1.25, 1.5, 1.75]);
 /** SOS ochiq bo'lsa ham ko'rsatiladigan ichki ekranlar. */
 const SOS_SUBVIEWS = Object.freeze(['show', 'medical']);
-const PLAIN_VIEWS = Object.freeze(['home', 'hotel', 'meeting']);
+const PLAIN_VIEWS = Object.freeze(['home', 'hotel', 'meeting', 'next', 'tawaf', 'nav']);
+/** Kompas shuncha vaqtda javob bermasa — «o'q yo'q» deb aytiladi. */
+const COMPASS_WAIT_MS = 3000;
 const AWAKE_MAX_MS = 10 * 60 * 1000;
 /** SOS ochiq va navbatda yozuv bo'lsa — kamida shuncha vaqtda bir qayta urinish (PLAN 9.2). */
 const SOS_RETRY_MS = 15000;
-const KEYS = Object.freeze({ sos: 'hamroh.sos', prefs: 'hamroh.prefs', ready: 'hamroh.ready' });
+const KEYS = Object.freeze({ sos: 'hamroh.sos', prefs: 'hamroh.prefs', ready: 'hamroh.ready', counter: 'hamroh.counter', acks: 'hamroh.acks' });
 
 /** 60+ yoshdagilarga standart matn o'lchami 1,5 (PLAN 9.4). */
 export const defaultScale = (persona) => (persona && persona.age >= 60 ? 1.5 : 1.25);
@@ -33,6 +39,10 @@ export const defaultScale = (persona) => (persona && persona.age >= 60 ? 1.5 : 1
  * @param {Promise<boolean>|null} [deps.ready]  offline to'plam tayyorligi (service worker)
  * @param {Object} [deps.history]
  * @param {() => void} [deps.onRetry]
+ * @param {Object} [deps.location]  platform/location.js kontrakti (navigator uchun)
+ * @param {Object} [deps.maps]      shahar xaritalari (standart: map/render.js MAPS)
+ * @param {Object} [deps.feed]      guruh yangiliklari: { announcement(), familyMeeting() } (serverdan sinxron)
+ * @param {Object} [deps.recordings] oila boshlig'i yozgan ovoz: { get(personaId) → dataURL|null }
  */
 export function createPilgrimApp(deps) {
   const { root, trip, device, outbox, clock, newId } = deps;
@@ -40,6 +50,9 @@ export function createPilgrimApp(deps) {
   const storage = deps.storage || null;
   const views = new Map(VIEWS.map((v) => [v.id, v]));
   const listeners = new Set();
+  const maps = deps.maps || MAPS;
+  const graphs = new WeakMap();
+  const timesCache = new Map();
 
   const saved = readJson(KEYS.prefs) || {};
   const firstPersona = Object.keys(trip.personas)[0];
@@ -53,6 +66,12 @@ export function createPilgrimApp(deps) {
     call: null,
     voice: false,
     ready: deps.ready && read(KEYS.ready) !== '1' ? 'loading' : null,
+    city: trip.cities[saved.city] ? saved.city : trip.currentCity,
+    counter: readJson(KEYS.counter) || initialCounter(),
+    twConfirm: false,
+    acks: readJson(KEYS.acks) || { date: '', meds: [], waterAt: null },
+    dayOverride: null,
+    nav: { target: 'hotel', watching: false, fix: null, heading: null, error: null, zoom: 1, startedAt: 0, compassMissing: false },
   };
   state.scale = SCALES.includes(saved.scale) ? saved.scale : defaultScale(persona());
 
@@ -60,6 +79,8 @@ export function createPilgrimApp(deps) {
   let lastKey = '';
   let lastForcedFlush = 0;
   let badgeTaps = [];
+  let stopFix = null;
+  let stopHeading = null;
 
   // ---------- saqlash ----------
   function read(key) {
@@ -77,7 +98,7 @@ export function createPilgrimApp(deps) {
     return s && (isOpen(s) || s.status === STATUS.COUNTDOWN) ? { ...initialSos(), ...s } : initialSos();
   }
   const saveSos = () => write(KEYS.sos, JSON.stringify(state.sos));
-  const savePrefs = () => write(KEYS.prefs, JSON.stringify({ personaId: state.personaId, script: state.script, scale: state.scale, autoCall: state.autoCall }));
+  const savePrefs = () => write(KEYS.prefs, JSON.stringify({ personaId: state.personaId, script: state.script, scale: state.scale, autoCall: state.autoCall, city: state.city }));
 
   // ---------- kontekst ----------
   function persona() { return trip.personas[state.personaId]; }
@@ -99,10 +120,101 @@ export function createPilgrimApp(deps) {
   function medicalSent() {
     return outbox.all().some((it) => it.kind === 'sos-medical' && it.status === 'sent' && it.payload.sosId === state.sos.id);
   }
+
+  // ---------- kun, namoz vaqtlari, eslatmalar ----------
+  const currentCity = () => trip.cities[state.city];
+  const ANNOUNCE_MS = 90 * 60 * 1000;
+  /** Oila boshlig'i tanlagan uchrashuv joyi (shu shaharda) yoki guruhniki. */
+  function meetingNow() {
+    const fm = deps.feed && deps.feed.familyMeeting();
+    return fm && fm.city === state.city ? fm : currentCity().meeting;
+  }
+  function activeAnnouncement() {
+    const a = deps.feed && deps.feed.announcement();
+    return a && clock.now() - a.at < ANNOUNCE_MS && (!a.city || a.city === state.city) ? a : null;
+  }
+  /** Saudiya vaqti (yoki sinovchi qo'ygan vaqt). */
+  const day = () => state.dayOverride || (deps.dayClock ? deps.dayClock() : saudiClock(clock.now()));
+  function timesFor(date) {
+    const key = `${state.city}|${date}`;
+    if (!timesCache.has(key)) timesCache.set(key, prayerTimes(date, CITY_COORDS[state.city] || CITY_COORDS.makkah));
+    return timesCache.get(key);
+  }
+  /** Bugungi tasdiqlar; kun almashsa — yangidan. */
+  function acksFor(date) {
+    if (state.acks.date !== date) state.acks = { date, meds: [], waterAt: null };
+    return state.acks;
+  }
+  function nextItem() {
+    const { date, minutes } = day();
+    return upcoming({
+      date, now: minutes, times: timesFor(date), city: currentCity(), bus: trip.bus,
+      persona: persona(), acks: acksFor(date), parse: parseHM,
+      meeting: meetingNow(), announcement: activeAnnouncement(),
+    })[0];
+  }
+
+  // ---------- navigator ----------
+  function navContext() {
+    const map = maps[state.city];
+    if (!map) return { target: state.nav.target, guide: { state: 'no-route' }, heading: null, compassMissing: true, svg: '' };
+    if (!graphs.has(map)) graphs.set(map, buildGraph(map));
+    const P = projection(map);
+    const city = currentCity();
+    const meeting = meetingNow();
+    const gate = findGate(map, meeting.gate);
+    const target = state.nav.target === 'meeting' && gate ? { x: gate.x, y: gate.y } : P.toXY(city.hotel.point);
+    const fix = state.nav.fix;
+    const user = fix ? { ...P.toXY(fix), accuracy: fix.accuracy } : null;
+    let result;
+    if (state.nav.error) result = { state: 'error', error: state.nav.error };
+    else if (!state.nav.watching) result = { state: 'idle' };
+    else result = guide(graphs.get(map), user, target);
+    const view = fitView([user, target], ZOOMS[state.nav.zoom]);
+    const label = state.nav.target === 'hotel' ? 'H' : String(meeting.gate);
+    const svg = mapSvg(map, { ...view, route: result.points, user, target: { ...target, kind: state.nav.target, label }, gates: 'verified' }, esc);
+    return { target: state.nav.target, guide: result, heading: state.nav.heading, compassMissing: state.nav.compassMissing, svg };
+  }
+  function startNav() {
+    const loc = deps.location;
+    if (!loc || state.nav.watching) return;
+    state.nav = { ...state.nav, watching: true, error: null, fix: null, heading: null, compassMissing: false, startedAt: now() };
+    // iPhone: kompas ruxsati faqat bosish ichida so'raladi — shu funksiya bosishdan chaqiriladi
+    loc.requestHeading().then((ok) => { if (!ok) { state.nav.compassMissing = true; refresh(); } }, () => {});
+    stopFix = loc.watch((fix) => { state.nav.fix = fix; refresh(); }, (error) => { state.nav.error = error; refresh(); });
+    stopHeading = loc.watchHeading((heading) => {
+      if (heading == null) { state.nav.heading = null; state.nav.compassMissing = true; refresh(); return; }
+      const first = state.nav.heading == null;
+      state.nav.heading = heading;
+      state.nav.compassMissing = false;
+      if (first || !applyHeading()) refresh();
+    });
+  }
+  function stopNav() {
+    if (stopFix) stopFix();
+    if (stopHeading) stopHeading();
+    stopFix = null;
+    stopHeading = null;
+    state.nav.watching = false;
+  }
+  /** O'qni butun ekranni qayta chizmasdan buradi (kompas sekundiga o'nlab marta yangilanadi). */
+  function applyHeading() {
+    if (typeof root.querySelector !== 'function') return false;
+    const box = root.querySelector('.arrow-box');
+    const g = box && box.querySelector('g');
+    if (!g) return false;
+    g.setAttribute('transform', `rotate(${Math.round(Number(box.dataset.bearing) - state.nav.heading)} 32 32)`);
+    return true;
+  }
+
   function ctx() {
+    const viewId = currentViewId();
     return {
       tx: createTx(state.script), esc, pick, state, trip, drill,
-      persona: persona(), contacts: contacts(),
+      persona: persona(), contacts: contacts(), city: currentCity(), meeting: meetingNow(),
+      recording: deps.recordings ? deps.recordings.get(state.personaId) : null,
+      next: nextItem(),
+      nav: viewId === 'nav' ? navContext() : null,
       secondsLeft: secondsLeft(state.sos, clock.now()),
       callTarget: state.call ? personFor(state.call.who) : null,
       medicalSent: medicalSent(),
@@ -120,8 +232,13 @@ export function createPilgrimApp(deps) {
   }
   function renderKey() {
     const s = state.sos;
+    const n = state.nav;
+    const fix = n.fix ? `${n.fix.lat.toFixed(5)},${n.fix.lng.toFixed(5)},${n.fix.accuracy}` : '';
+    const next = nextItem();
     return [currentViewId(), s.status, secondsLeft(s, clock.now()), s.medical, s.seen, s.owner && s.owner.role,
-      state.call && state.call.who, state.ready, state.script, state.personaId, state.voice, state.autoCall, medicalSent()].join('|');
+      state.call && state.call.who, state.ready, state.script, state.personaId, state.voice, state.autoCall, medicalSent(),
+      state.city, next.kind, next.minutesLeft, next.key, next.announcement && next.announcement.at, meetingNow().gate, state.counter.mode, state.counter.count, state.twConfirm,
+      n.target, n.watching, fix, n.error, n.zoom, n.heading == null, n.compassMissing].join('|');
   }
   function render() {
     const c = ctx();
@@ -210,6 +327,9 @@ export function createPilgrimApp(deps) {
   }
 
   function go(to) {
+    if (state.view === 'nav' && to !== 'nav') stopNav();
+    if (to === 'nav') startNav();
+    if (to === 'tawaf') state.twConfirm = false;
     if (to === 'medical') {
       dispatchSos({ type: 'medical', at: now() });
       emit('medical-open');
@@ -238,6 +358,7 @@ export function createPilgrimApp(deps) {
   const ACTIONS = {
     'sos-press': () => {
       emit('sos-press');
+      if (state.view === 'nav') stopNav();
       dispatchSos({ type: 'press', at: now(), id: newId() });
     },
     'sos-cancel': () => {
@@ -246,10 +367,37 @@ export function createPilgrimApp(deps) {
       state.view = 'home';
     },
     go: (data) => go(data.to),
-    back: () => { state.view = 'home'; },
+    back: () => {
+      if (state.view === 'nav') stopNav();
+      state.view = 'home';
+    },
+    'next-done': (data) => {
+      const { date, minutes } = day();
+      const acks = acksFor(date);
+      if (data.key === 'water') acks.waterAt = minutes;
+      else if (data.key && !acks.meds.includes(data.key)) acks.meds.push(data.key);
+      write(KEYS.acks, JSON.stringify(acks));
+      emit('next-done', { key: data.key });
+      state.view = 'home';
+    },
+    'tw-mode': (data) => counter({ type: 'mode', mode: data.mode }),
+    'tw-inc': () => { counter({ type: 'inc' }); device.vibrate([40]); },
+    'tw-dec': () => counter({ type: 'dec' }),
+    'tw-reset': () => { state.twConfirm = true; },
+    'tw-reset-sure': () => counter({ type: 'reset' }),
+    'nav-start': () => startNav(),
+    'nav-target': (data) => { if (data.target === 'hotel' || data.target === 'meeting') state.nav.target = data.target; },
+    'nav-zoom': (data) => {
+      const z = state.nav.zoom + (data.dir === 'in' ? -1 : 1);
+      state.nav.zoom = Math.max(0, Math.min(ZOOMS.length - 1, z));
+    },
     call: (data) => startCall(data.who, false),
     'call-end': () => { state.call = null; },
-    voice: () => { state.voice = !state.voice; },
+    voice: () => {
+      state.voice = !state.voice;
+      const rec = deps.recordings && deps.recordings.get(state.personaId);
+      if (state.voice && rec && device.play) device.play(rec);
+    },
     seen: (data) => dispatchSos({ type: 'seen', answer: data.answer, at: now() }),
     'found-ok': () => {
       dispatchSos({ type: 'reset', at: now() });
@@ -263,6 +411,12 @@ export function createPilgrimApp(deps) {
     'ready-retry': () => { if (deps.onRetry) deps.onRetry(); },
     'drill-badge': () => countBadgeTap(),
   };
+
+  function counter(action) {
+    state.counter = reduceCounter(state.counter, action);
+    state.twConfirm = false;
+    write(KEYS.counter, JSON.stringify(state.counter));
+  }
 
   function act(name, data = {}) {
     const fn = ACTIONS[name];
@@ -293,6 +447,9 @@ export function createPilgrimApp(deps) {
     const s = state.sos.status;
     if (s === STATUS.COUNTDOWN || s === STATUS.SENDING) dispatchSos({ type: 'tick', at });
     if (awake && at - awake.since > AWAKE_MAX_MS) releaseAwake();
+    if (state.nav.watching && state.nav.heading == null && !state.nav.compassMissing && at - state.nav.startedAt > COMPASS_WAIT_MS) {
+      state.nav.compassMissing = true;
+    }
     if (outbox.pending().length) {
       const force = isOpen(state.sos) && at - lastForcedFlush >= SOS_RETRY_MS;
       if (force) lastForcedFlush = at;
@@ -362,6 +519,18 @@ export function createPilgrimApp(deps) {
     setScript(script) { if (SCRIPTS.includes(script)) { state.script = script; savePrefs(); render(); } },
     setScale(scale) { if (SCALES.includes(scale)) { state.scale = scale; savePrefs(); render(); } },
     setAutoCall(value) { state.autoCall = Boolean(value); savePrefs(); render(); },
+    setCity(id) {
+      if (!trip.cities[id] || id === state.city) return;
+      stopNav();
+      state.city = id;
+      if (state.view === 'nav') state.view = 'home';
+      savePrefs();
+      render();
+    },
+    /** Sinovchi: kun vaqtini qo'lda qo'yish ({ date, minutes }) yoki null — haqiqiy Saudiya vaqti. */
+    setDayOverride(value) { state.dayOverride = value; render(); },
+    day,
+    nextItem,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     persona,
     personas: () => trip.personas,

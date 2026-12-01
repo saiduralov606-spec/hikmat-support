@@ -57,6 +57,11 @@ export function createDevice(win) {
       });
     },
 
+    /** Oldindan yozilgan ovozni ijro etish (faqat bosilganda — PLAN 2). */
+    play(url) {
+      try { const audio = new win.Audio(url); const p = audio.play(); if (p && p.catch) p.catch(() => {}); } catch { /* ovoz ijro etilmadi */ }
+    },
+
     dial(tel) {
       try { win.location.href = `tel:${tel}`; } catch { /* qo'ng'iroqni ochib bo'lmadi */ }
     },

@@ -1,7 +1,7 @@
 // Begona odamga ko'rsatiladigan kartalar (PLAN 5, 6.1): oq fon, qora katta yozuv, arabcha birinchi.
 // Ziyoratchi uchun yuqorida bitta o'zbekcha ko'rsatma, pastda «Орқага».
 import { ART } from '../art.js';
-import { CARDS, arabicDigits } from '../texts.js';
+import { CARDS, arabicDigits, afterPrayer } from '../texts.js';
 import { STATUS } from '../../domain/sos.js';
 import { backButton, sampleTag } from './parts.js';
 
@@ -48,8 +48,8 @@ export const medicalView = {
 export const hotelView = {
   id: 'hotel',
   render(c) {
-    const { trip, tx } = c;
-    const h = trip.hotel;
+    const { tx } = c;
+    const h = c.city.hotel;
     const H = CARDS.hotel;
     return `<div class="pg-screen card-view"><p class="lead">${tx('hotel.lead')}</p>`
       + `<article class="paper">${sampleTag(c)}<div class="paper-art">${ART.hotel}</div>`
@@ -71,9 +71,9 @@ export const hotelView = {
 export const meetingView = {
   id: 'meeting',
   render(c) {
-    const { tx, esc, pick, trip } = c;
-    const m = trip.meeting;
-    return `<div class="pg-screen card-view meet"><p class="lead">${tx('meet.title', { when: pick(m.when) })}</p>`
+    const { tx, esc, pick } = c;
+    const m = c.meeting;
+    return `<div class="pg-screen card-view meet"><p class="lead">${tx('meet.title', { when: afterPrayer(c.state.script, m.prayer) })}</p>`
       + `<div class="gate-big">${ART.gate}<span class="gate-n">${esc(m.gate)}</span></div>`
       + `<p class="meet-gate">${tx('gate', { n: m.gate })}</p>`
       + `<p class="meet-ar" lang="ar" dir="rtl">${esc(arabicDigits(m.gate))} · ${esc(m.gateName.ar)}</p>`

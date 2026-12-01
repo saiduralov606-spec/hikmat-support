@@ -1,4 +1,4 @@
 // Ziyoratchi ilovasi — prototip (bitta HTML fayl): telefon ramkasi va yonida sinovchi paneli.
-import { bootPilgrim } from './runtime.js';
+import { bootHamroh } from './runtime.js';
 
-bootPilgrim({ win: window, doc: document, facilitatorMode: 'panel', serviceWorker: false });
+bootHamroh({ win: window, doc: document, facilitatorMode: 'panel', serviceWorker: false });

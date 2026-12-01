@@ -48,10 +48,17 @@ Vercel'ga joylangach manzil: `https://<sizning-manzil>.vercel.app/hamroh/`. Aloh
 **Android (Chrome):** manzilni oching → ⋮ → **«Bosh ekranga qo'shish»** yoki **«Ilovani o'rnatish»**.
 
 **Sinovchi paneli:** yuqoridagi «МАШҚ» belgisini 3 marta tez bosing. Panelda quyidagilar bor:
-- ziyoratchini tanlash (ayol yoki erkak), yozuv va matn o'lchami;
+- rol: ziyoratchi, oila boshlig'i, boshliq, ro'yxatga olish (haqiqiy tizimda rolni login belgilaydi);
+- shahar (Makka / Madina), ziyoratchini tanlash (ayol yoki erkak; Sherzod — mustaqil, navigator bilan), yozuv va matn o'lchami;
+- kun vaqti: avtobus, namozga 20 daqiqa, dori, issiq kun, Ravza — eslatmalarni ko'rish uchun;
+- sinov GPS joylari va kompas yo'nalishi (navigator uchun);
 - «internet yo'q» holatini yoqish;
 - navbatchi tomonidan «kelyapti» va «topildi» deb belgilash;
 - vaqtni o'lchash: SOS ≤60 s, mehmonxona kartasi ≤15 s.
+
+**QR topuvchi sahifasi:** `…/hamroh/t/#HT-2612-A-017` — bilakuzukdagi QR shu manzilga olib boradi (ism va rasm ko'rsatilmaydi).
+
+**Xarita ma'lumotini yangilash** (internet kerak): `node tools/fetch_osm.mjs makkah` va `node tools/fetch_osm.mjs madinah` → `app/src/pilgrim/map/`.
 
 ## 5. Hozirgi rejim: "ishga tushish kuni"
 

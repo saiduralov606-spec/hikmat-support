@@ -1,7 +1,7 @@
 # HIKMAT TRAVEL
 
 Ikki qism:
-1. **«Ҳамроҳ» — Umra ziyoratchilari xavfsizligi tizimi** (asosiy yo'nalish). Reja: [PLAN.md](PLAN.md). Hozir — Phase 0 prototipi: ziyoratchi ekrani va «АДАШДИМ» oqimi, kirillda, internetsiz ishlaydi (`/hamroh/`).
+1. **«Ҳамроҳ» — Umra ziyoratchilari xavfsizligi tizimi** (asosiy yo'nalish). Reja: [PLAN.md](PLAN.md). Hozir — Phase 0 prototipi (`/hamroh/`), internetsiz ishlaydi. Rollar: ziyoratchi (kirill, «АДАШДИМ», navigator, tavof), oila boshlig'i, boshliq, ro'yxatga olish punkti. QR topuvchi sahifasi: `/hamroh/t/`.
 2. **Savdo:** Telegram Mini App, Android ilova va CRM. Bitta kod bazasi: Telegram ichida, brauzerda (Vercel) va Android ilovada (Capacitor) bir xil ishlaydi.
 
 **Android ilovani yuklab olish (savdo):** [HikmatTravel.apk](https://github.com/saiduralov606-spec/hikmat-support/releases/latest/download/HikmatTravel.apk)
@@ -25,14 +25,18 @@ app/                    Ilova (frontend)
     data/               ma'lumot manbalari: launch, sample, api (n8n); outbox.js (navbat), drill-server.js (mashq)
     platform/           telegram, browser/android; device.js (tebranish, ekran uyg'oqligi, GPS, qo'ng'iroq)
     screens/            savdo ekranlari — har biri alohida modul
-    pilgrim/            Ҳамроҳ: app.js (yadro), texts.js (kirill + lotin, arabcha kartalar), views/,
-                        facilitator.js (sinovchi paneli), sample-trip.js (NAMUNA), runtime.js
+    pilgrim/            Ҳамроҳ ziyoratchi: app.js (yadro), texts.js (kirill + lotin, arabcha kartalar), views/,
+                        map/ (OSM xarita: makkah.js, madinah.js, render.js), facilitator.js, sample-trip.js (NAMUNA),
+                        runtime.js (rollar, mashq serveri)
+    leader/ family/ enroll/  boshliq, oila boshlig'i, ro'yxatga olish punkti (shell/screen-app.js ustida)
+    finder/             QR topuvchi sahifasi (/hamroh/t/)
+    vendor/qrcode.js    qrcode-generator 1.4.4 (MIT)
     ui/                 ikonkalar va komponentlar
 bot/                    Bot matnlari lug'ati (texts.uz.json), tugmalar, profil
 crm/                    Google Sheets CRM sxemasi (Apps Script)
 mobile/                 Android (Capacitor): sozlama, ikonkalar, tayyorlash skripti
-tests/                  node:test — 64 ta test (savdo 27, Ҳамроҳ 37)
-tools/                  build.mjs, check_texts.cjs
+tests/                  node:test — 89 ta test (savdo 27, Ҳамроҳ 62)
+tools/                  build.mjs, check_texts.cjs, fetch_osm.mjs (offline xarita: OpenStreetMap → JS, ODbL)
 docs/                   Arxitektura, qarorlar, yo'riqnomalar, PROJECT_STATE
 ```
 

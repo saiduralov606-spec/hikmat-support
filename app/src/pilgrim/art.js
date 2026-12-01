@@ -22,4 +22,14 @@ export const ART = Object.freeze({
   back: svg(`<path d="m15 5-7 7 7 7" ${line} stroke-width="2.6"/>`, '0 0 24 24'),
   play: svg(`<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>`, '0 0 24 24'),
   check: svg(`<g ${line} stroke-width="4"><circle cx="32" cy="32" r="26"/><path d="m20 33 8 8 16-17"/></g>`),
+  bus: svg(`<g ${line} stroke-width="2.5"><rect x="12" y="8" width="40" height="42" rx="6"/><path d="M12 30h40M18 16h28"/>`
+    + `<circle cx="20" cy="40" r="3"/><circle cx="44" cy="40" r="3"/><path d="M18 50v6M46 50v6"/></g>`),
+  pill: svg(`<g ${line} stroke-width="2.5"><rect x="9" y="22" width="46" height="20" rx="10" transform="rotate(-35 32 32)"/><path d="m26 23 12 18"/></g>`),
+  water: svg(`<path d="M32 8C24 20 16 29 16 39a16 16 0 0 0 32 0C48 29 40 20 32 8z" ${line} stroke-width="2.5"/><path d="M24 40a8 8 0 0 0 8 8" ${line} stroke-width="2.5"/>`),
+  compass: svg(`<g ${line} stroke-width="2.5"><circle cx="32" cy="32" r="24"/></g><path d="M32 14l7 18-7 18-7-18z" fill="currentColor"/>`),
+  tawaf: svg(`<g ${line} stroke-width="2.5"><rect x="24" y="24" width="16" height="16" fill="#111"/><path d="M50 32a18 18 0 1 1-6-13.4"/><path d="m45 12 0 7-7 0"/></g>`),
 });
+
+/** Navigator o'qi: SVG transform atributi bilan buriladi (CSP inline style'ni taqiqlaydi). */
+export const navArrow = (angle) => `<svg class="art nav-arrow" viewBox="0 0 64 64" aria-hidden="true" focusable="false">`
+  + `<g transform="rotate(${Math.round(angle)} 32 32)"><path d="M32 4 52 56 32 44 12 56z" fill="currentColor"/></g></svg>`;

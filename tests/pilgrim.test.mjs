@@ -107,7 +107,9 @@ test('arabcha: erkak va ayol shakli alohida; raqamlar ikkala shaklda', () => {
 // ---------- bosh ekran ----------
 test('bosh ekran: 5 element; ayolda ikkinchi kontakt — ayol yordamchi', () => {
   const { html, text } = harness();
-  assert.deepEqual(actions(html()).filter((a) => a !== 'drill-badge'), ['sos-press', 'call', 'call', 'go', 'go']);
+  // 5 asosiy element + pastdagi kichik qator (keksada faqat ТАВОФ; ЙЎЛ — faqat yashil darajaga)
+  assert.deepEqual(actions(html()).filter((a) => a !== 'drill-badge'), ['sos-press', 'call', 'call', 'go', 'go', 'go']);
+  assert.doesNotMatch(html(), /data-to="nav"/, 'keksaga navigator koʻrsatilmaydi');
   assert.match(text(), /АДАШДИМ/);
   assert.match(text(), /Жасур/);
   assert.match(text(), /Дилноза опа/);
@@ -289,7 +291,7 @@ test('mehmonxona kartasi: arabcha so\'rov, nom, eng yaqin darvoza, xona', () => 
 test('tashqi qiymatlar escape qilinadi', () => {
   const evil = JSON.parse(JSON.stringify(SAMPLE_TRIP));
   evil.personas.muhabbat.family.name.cyr = '<img src=x onerror=alert(1)>';
-  evil.hotel.room = '"><script>';
+  evil.cities.makkah.hotel.room = '"><script>';
   const h = harness({ trip: evil });
   assert.doesNotMatch(h.html(), /<img src=x/);
   assert.doesNotMatch(h.html(), /<script>/);

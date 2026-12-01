@@ -1,10 +1,11 @@
 # HIKMAT TRAVEL — «Hamroh»: Umra ziyoratchilari xavfsizligi tizimi
 
-**Asosiy reja (PLAN)** · Versiya 1.0 · 2026-11-30
+**Asosiy reja (PLAN)** · Versiya 1.1 · 2026-12-01 (1.0 — 2026-11-30)
 Mualliflar — ekspertlar jamoasi: Olim-1 (muammo va foydalanuvchi tadqiqoti), Olim-2 (xavfsizlik va operatsion jarayonlar), Dasturchi-1 (offline, iPhone, Android), Dasturchi-2 (server, real vaqt, AI), Ziyoratchi (foydalanuvchilar ovozi), Makka eksperti (Haram, darvozalar, mehmonxonalar), Tanqidchi (zaif joylarni topadi).
 
 > **Holat:** jamoa ikki turda ko'rib chiqdi (18-bo'lim). Tanqidchining 0.9 versiyaga bahosi — C+ («fikrlash B+, amalga oshirish D»). 1.0 versiyada uning barcha 12 e'tirozi va ziyoratchining 5 tuzatishi hal qilindi.
 > **Keyingi qadam:** kompaniya qarorlari (17-bo'lim) va Phase 0 sinovlari (13-bo'lim).
+> **1.1 da:** egasining so'rovi bilan navigator va internetsiz ko'cha xaritasi qo'shildi (7.1, 9.3). Phase 0 prototipi barcha rollar bilan tayyor (13).
 
 ---
 
@@ -378,6 +379,26 @@ Uning asosiy savoli — **«kim yo'q?»**, «hamma qayerda?» emas. Ilovadagi va
 
 **Darvozadan mehmonxonagacha yo'l (offline)** — faqat **yashil darajadagilarga** ko'rsatiladi. Sariq va qizil darajadagilarga «turing» qoidasi amal qiladi: ularga yo'l ko'rsatish yurishga undaydi.
 
+### 7.1. Navigator (egasining so'rovi, 2026-12-01)
+Egasi «navigatorga o'xshash xarita»ni so'radi. Qo'shildi, lekin xavfsizlik chegaralari bilan.
+
+- **Nima qiladi:**
+  - katta o'q (kompas bilan) va masofa, masalan «670 м · 13 дақиқа»;
+  - bitta ko'rsatma, masalan «30 м дан кейин чапга бурилинг»;
+  - manzil — mehmonxona yoki uchrashuv darvozasi;
+  - internetsiz xarita va yo'l chizig'i.
+- **Qanday:** yo'l telefonning o'zida, ko'cha tarmog'i bo'yicha hisoblanadi (Dijkstra). Zinapoya va katta ko'chani kesib o'tish keksa uchun «qimmatroq» hisoblanadi, avtomagistral va avtomobil tunnellari chiqarib tashlanadi. Bir chorrahadagi mayda burilishlar bitta ko'rsatmaga birlashtiriladi.
+- **Qachon yo'l ko'rsatilmaydi:**
+  - joylashuv aniqligi 50 m dan yomon bo'lsa («Жойингиз аниқ эмас»);
+  - odam Haram yoki Nabaviy ichida bo'lsa — u yerda GPS ishonchsiz;
+  - har ikki holatda «тўхтанг, қизил тугмани босинг» deyiladi.
+- **Kimga:**
+  - ziyoratchilardan faqat yashil darajadagilarga («ЙЎЛ» tugmasi);
+  - boshliq va oila boshlig'i xaritani har doim ko'radi;
+  - keksalarga yo'q (7-bo'lim qoidasi).
+- **Halol ogohlantirish:** hisoblangan yo'l xaritadan olingan va **tekshirilmagan**. Darvoza yopilishi, politsiya to'sig'i va olomon oqimi xaritada yo'q. Tasdiqlangan suratli yo'l (8.7) ustun turadi.
+- **Ma'lumot:** OpenStreetMap (ODbL). Haram atrofidagi maydon ko'cha tarmog'iga ulanmagan, shuning uchun yo'l asosiy tarmoqqa ulanadi. Tarmoq topilmasa va manzil 400 m ichida bo'lsa, ochiq maydonda to'g'ri yo'nalish ko'rsatiladi.
+
 ---
 
 ## 8. Makka va Madina ma'lumotlari (Makka eksperti)
@@ -480,7 +501,13 @@ Arabcha qator (politsiya yoki ko'ngilliga): «أنا تائه (تائهة). فن
 - **Ma'lumot yangiligi** faqat boshliq va oila boshlig'iga ko'rsatiladi: «Янгиланди: бугун 14:05».
 
 ### 9.3. Xarita
-OpenStreetMap'ning umumiy plitkalarini offline yuklab olish **taqiqlangan**. MVP: ikkala masjidning qo'lda chizilgan **sxematik SVG xaritasi** — darvoza raqamlari, mehmonxona, uchrashuv joylari bilan; boshliq, yordamchi va navbatchi uchun. Ziyoratchiga xarita ko'rsatilmaydi (faqat yashillarga — suratli yo'l).
+OpenStreetMap'ning umumiy plitkalarini offline yuklab olish **taqiqlangan**. Shuning uchun plitka ishlatilmaydi. Ikki shahar markazining (~3 km) xom OSM ma'lumoti bir marta olinadi (`tools/fetch_osm.mjs`) va ilovaning o'zi uni SVG qilib chizadi.
+- **Hajm:** Makka 130 KB, Madina 86 KB.
+- **Tarkibi:** ko'chalar, piyoda yo'llari, masjid konturi va darvozalar.
+- **Darvozalar ishonchliligi:** rejadagi rasmiy raqam va nomga mos kelganlari «tasdiqlangan» deb belgilanadi (Makka: 1, 79; Madina: 14 ta). Qolganlari «tekshirilmagan» va keksalarga ko'rsatilmaydi.
+- **Litsenziya:** ilovada «© OpenStreetMap» yozuvi bor.
+
+Ziyoratchilardan faqat yashil darajadagilar xaritani ko'radi (7.1).
 
 ### 9.4. Kirill, matn va ovoz
 - **Kirill:** ziyoratchi va oila ekranlaridagi ~120 ta satr **qo'lda** ikki yozuvda yoziladi (kirill — standart, lotin — tanlov), ona tili o'zbek bo'lgan odam tekshiradi. Avtomatik konvertor MVP'da yo'q. Xodimlar ekranlari — lotin. Odam ismlari ikkala yozuvda saqlanadi.
@@ -620,7 +647,50 @@ Allaqachon tayyor va qoladi: modulli ilova (`app/src`: core, domain, data, platf
 | **Android:** o'zi qo'ng'iroq qilish, batareya tejash rejimlari, Capacitor 8 | Dasturchi-1 | Ishlaydigan APK |
 | **Kompaniya savollari** (17-bo'lim) | Kompaniya | Javoblar va qarorlar |
 
-**Hozir boshlanadigan ish (kompaniya qaroriga bog'liq emas):** keksalar sinovi uchun **Phase 0 prototipi**. Unda ziyoratchining bitta ekrani, «АДАШДИМ» oqimi (sanoq, yuborildi, qo'ng'iroq, МАЗАМ ЙЎҚ, КЎРСАТИШ), mehmonxona kartasi va uchrashuv joyi bo'ladi. Prototip kirillda, offline ishlaydi va serverga ulanmaydi (namuna ma'lumot bilan, «MASHQ» belgisi bilan). Mavjud savdo ilovasiga tegmaydi.
+**Phase 0 prototipi — tayyor (2026-12-01).** Serversiz ishlaydi: o'rniga mashq serveri, namuna ma'lumot va «МАШҚ» belgisi bor. Savdo ilovasiga tegmaydi. Manzil: `/hamroh/`.
+- **Ziyoratchi:**
+  - bosh ekran — 5 element;
+  - «АДАШДИМ» oqimi: sanoq, yuborildi, internetsiz qo'ng'iroq, МАЗАМ ЙЎҚ, КЎРСАТИШ, «Нимани кўряпсиз?»;
+  - mehmonxona kartasi va uchrashuv joyi;
+  - **«keyingi ish»** — 5-plitka: avtobus kartasi, «Асрга 20 дақиқа қолди», dori («ИЧДИМ ✓»), issiqda «СУВ ИЧИНГ», Ravza (jins bo'yicha), boshliq e'loni;
+  - namoz vaqtlari internetsiz (Umm al-Qura usuli, ±2 daqiqa);
+  - **tavof va sa'y sanagichi**;
+  - **navigator** (7.1);
+  - Makka va Madina to'plamlari.
+- **Oila boshlig'i:**
+  - hamrohlar holati («Дилноза опа келяпти»);
+  - «Ойим келмади» / «Дадам келмади»;
+  - «Ёрдамчи опа керак»;
+  - namozdan keyingi uchrashuv joyi — faqat boshliqning tashqi nuqtalaridan;
+  - ovoz yozish — ziyoratchi «АДАШДИМ» bosganda eshitadi;
+  - xarita.
+- **Boshliq:**
+  - uyushgan / erkin rejim;
+  - «kim yo'q?» banneri va o'nboshilar yo'qlamasi;
+  - yordam so'raganlar va qidiruv tartibining «hozir nima qilish kerak» qadami (4.7);
+  - «Кетяпман» / «Топилди»;
+  - arabcha «adashgan odam» varaqasi;
+  - «Kimdir ko'rdimi?» matni (ayol rasmi faqat ayollarga);
+  - e'lon: ilova + SMS ≤70 belgi + Telegram nusxasi;
+  - xona raqamlari, xarita, navbatni berish;
+  - ilovadagi vaqt hisobi (≤20 daq/kun).
+- **Ro'yxatga olish punkti:**
+  - 12 qadamli chek-list va sekundomer — 1-mezon (≤6 daqiqa, ≥90%);
+  - ruxsatlar shu yerda so'raladi;
+  - qulf ekrani rasmi;
+  - bilakuzuk va ID karta QR bilan.
+- **QR topuvchi sahifasi** (`/hamroh/t/#ID`): rasm va ismsiz, qo'ng'iroq, «joylashuvni yuborish».
+- **Sinovchi paneli:**
+  - rol, shahar, kun vaqti;
+  - sinov GPS joylari va kompas;
+  - «internet yo'q»;
+  - navbatchi tomonidan «kelyapti» va «topildi»;
+  - 2-mezon o'lchovi.
+- **Tekshiruv:**
+  - 89 avtomatik test;
+  - ekranlar iPhone SE o'lchamida skrinshot bilan ko'rib chiqildi;
+  - **haqiqiy telefonda hali sinalmagan**;
+  - arabcha matnlarni hali ona tili arab bo'lgan odam tekshirmagan.
 
 ### MVP — Phase 0 dan keyin (~10 hafta, 2 dasturchi)
 | # | Funksiya | Qabul mezoni |
@@ -859,3 +929,5 @@ Tanqidchining to'xtash mezonlari 14.2 ga to'liq kiritildi.
 | Ovoz | Haramda ovoz yo'q | Jasurning ovozi tinchlantiradi | Ilova o'zi ovoz chiqarmaydi; Jasurning ovozi ▶ bosilganda |
 | Kechki tekshiruv | 22:00 push olib tashlansin | Oila boshlig'i javob bersin | Push yo'q; o'nboshi xonalar bo'yicha belgilaydi |
 | Tugma nomi | «МЕНИ ТОПИНГ» — g'ururli erkaklar «адашдим» demaydi | «АДАШДИМ» | Phase 0 da keksalar bilan A/B sinov: «АДАШДИМ» / «МЕНИ ТОПИНГ» / «ЁРДАМ» |
+| Navigator (egasi so'radi, 1.1) | Egasi: navigatorga o'xshash xarita · 7-bo'lim: keksaga yo'l ko'rsatish yurishga undaydi | — | **Qo'shildi:** internetsiz xarita, o'q va «chapga/o'ngga» ko'rsatmalari. Ziyoratchilardan faqat yashil darajaga; aniqlik yomon yoki Haram ichida bo'lsa yo'l ko'rsatilmaydi; yo'l «tekshirilmagan» deb belgilanadi (7.1) |
+| Ziyoratchi ekrani 5 elementdan oshadimi | Yangi imkoniyatlar (avtobus, dori, suv, Ravza, e'lon, tavof) | — | **Oshmaydi:** 5-plitka «keyingi ish» — eng muhimi bittasi; pastda kichik qator: ТАВОФ (+ ЙЎЛ yashillarga) |

@@ -3,6 +3,24 @@
 Oxirgi yangilanish: 2026-12-01. Vazifa faqat tekshirilgandan keyin "bajarildi" deb belgilanadi.
 
 ## Joriy holat
+- **2026-12-01 Phase 0 prototipi kengaytirildi (egasi: «aytgan hamma narsani qo'sh, navigatorga o'xshash xarita»):**
+  - **Navigator** va internetsiz ko'cha xaritasi: OpenStreetMap, ODbL. `tools/fetch_osm.mjs` → `app/src/pilgrim/map/`, Makka 130 KB + Madina 86 KB. Yo'l telefonning o'zida hisoblanadi (Dijkstra). «Чапга/ўнгга бурилинг» ko'rsatmalari bor. Aniqlik >50 m yoki Haram ichida bo'lsa yo'l ko'rsatilmaydi. Ziyoratchilardan faqat yashil darajaga (PLAN 7.1).
+  - **Ziyoratchi:**
+    - «keyingi ish» plitkasi: avtobus, namozga oz qoldi, dori, suv (issiqda), Ravza, boshliq e'loni;
+    - namoz vaqtlari internetsiz (Umm al-Qura; Makka jadvaliga ±4 daq);
+    - tavof va sa'y sanagichi;
+    - Madina to'plami;
+    - oila yozgan ovoz.
+  - **Oila boshlig'i:** holat, «Ойим келмади», «Ёрдамчи опа керак», uchrashuv joyi, ovoz yozish, xarita.
+  - **Boshliq:** rejimlar, yo'qlama, hodisalar va qidiruv tartibi, «Кетяпман» / «Топилди», arabcha varaqa, «Kimdir ko'rdimi?», e'lon (SMS ≤70), xonalar, xarita, navbat, ilovadagi vaqt.
+  - **Ro'yxatga olish:** 12 qadamli chek-list va 1-mezon, ruxsatlar, qulf ekrani rasmi, bilakuzuk va ID karta QR bilan (qrcode-generator 1.4.4, MIT).
+  - **QR topuvchi sahifasi** `/hamroh/t/`.
+  - **Mashq serveri** endi barcha rollar uchun umumiy: hodisalar, egasi, e'lon, oila uchrashuvi.
+  - **Tekshiruv:** 89 test ✅; 19 ta yangi skrinshot (375×667). Topilib tuzatilganlar:
+    - Haram maydoni ko'cha tarmog'iga ulanmagan, shuning uchun darvozadan yo'l topilmasdi → asosiy tarmoqqa ulash + 400 m gacha to'g'ri yo'nalish;
+    - topuvchi sahifasi eni nolga tushib qolardi;
+    - avtobus kartasidagi arabcha qator chalkash bo'linardi.
+  - **Haqiqiy telefonda hali sinalmagan.**
 - **2026-12-01 Phase 0 prototipi («Ҳамроҳ», ziyoratchi ekrani) tayyor:** `app/src/pilgrim/`, `/hamroh/` (Vercel), `dist/prototype-hamroh` (bitta fayl).
   - Ekranlar: bosh ekran (5 element), «АДАШДИМ» oqimi (bitta bosish → 5 s sanoq → yuborish; internet yo'q → qo'ng'iroq; «МАЗАМ ЙЎҚ», «КЎРСАТИШ», «Нимани кўряпсиз?»), mehmonxona kartasi va uchrashuv joyi.
   - Yozuv: kirill + lotin, qo'lda yozilgan. Arabcha kartalar erkak va ayol shaklida.
