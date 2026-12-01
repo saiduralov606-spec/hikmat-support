@@ -150,7 +150,7 @@ export function bootHamroh({ win, doc, facilitatorMode, serviceWorker }) {
       root.setAttribute('lang', role === 'family' ? 'uz-Cyrl' : 'uz-Latn');
       if (role === 'leader') app = createLeaderApp({ ...common, usage: usage.minutes });
       else if (role === 'family') app = createFamilyApp({ ...common, outbox, newId: id, recorder, recordings, script: () => 'cyr', play: (u) => device.play(u) });
-      else app = createEnrollApp({ ...common, doc, win, outbox, newId: id, finderBase: finderBase(win), readyStatus: () => hub.readyText });
+      else app = createEnrollApp({ ...common, doc, win, outbox, newId: id, finderBase: finderBase(win), readyStatus: () => hub.readyText, downloads: facilitatorMode !== 'panel' });
       app.start();
     }
     hub.app = app;

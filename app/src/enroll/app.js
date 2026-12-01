@@ -34,7 +34,7 @@ export function summarizeEnroll(results) {
 }
 
 /**
- * @param {Object} deps { root, doc, win, trip, outbox, clock, newId, storage, city(), finderBase, readyStatus(), drill, onEvent }
+ * @param {Object} deps { root, doc, win, trip, outbox, clock, newId, storage, city(), finderBase, readyStatus(), drill, onEvent, downloads }
  */
 export function createEnrollApp(deps) {
   const { trip, clock } = deps;
@@ -89,7 +89,8 @@ export function createEnrollApp(deps) {
       const img = s.wallpaper ? `<img class="wall-img" src="${s.wallpaper}" alt="Ekran qulfi rasmi">` : '<p class="st-line warn">Bu qurilmada rasm yasab boʻlmadi.</p>';
       return `<div class="pg-screen staff"><p class="lead">Ekran qulfi rasmi</p>${img}`
         + `<p class="st-small">iPhone: rasmni uzoq bosing → «Rasmni saqlash» → Sozlamalar → Fon rasmi → Qulf ekrani.<br>Android: «Yuklab olish» → Galereya → «Qulf ekrani foni».</p>`
-        + (s.wallpaper ? `<a class="ghost-btn" href="${s.wallpaper}" download="hamroh-qulf-ekrani.png">Yuklab olish</a>` : '')
+        // Yuklab olish havolasi faqat telefondagi ilovada (prototip ko'rish oynasi yuklab olishni taqiqlaydi)
+        + (s.wallpaper && deps.downloads ? `<a class="ghost-btn" href="${s.wallpaper}" download="hamroh-qulf-ekrani.png">Yuklab olish</a>` : '')
         + `<button class="primary wide" data-act="mark" data-step="wallpaper">✓ Qoʻyildi</button>${back()}</div>`;
     } },
     { id: 'band', render: () => {
