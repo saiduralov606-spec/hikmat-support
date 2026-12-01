@@ -10,6 +10,7 @@ import { qrModules, qrSvg } from '../app/src/core/qr.js';
 import { processOsm, classify, walkable, assembleRings } from '../tools/fetch_osm.mjs';
 import { createDrillServer } from '../app/src/data/drill-server.js';
 import { createOutbox, createLocalStore } from '../app/src/data/outbox.js';
+import '../app/src/pilgrim/map/embedded.js';
 import { MAPS, findGate } from '../app/src/pilgrim/map/render.js';
 import { SAMPLE_TRIP } from '../app/src/pilgrim/sample-trip.js';
 import { createPilgrimApp } from '../app/src/pilgrim/app.js';
@@ -447,4 +448,24 @@ test('QR: kodlash barqaror', () => {
   assert.deepEqual(a, qrModules('HT-2612-A-017'));
   assert.ok(a[0][0] && a[0][6] && a[6][0], 'burchak belgilari');
   assert.match(qrSvg('x'), /^<svg class="qr"/);
+});
+
+test('xarita kerak bo\'lganda yuklanadi; xato bo\'lsa — «yuklanmadi», keyin qayta urinadi', async () => {
+  const { mapFor, mapStatus, setMapFetcher, MAPS: REG } = await import('../app/src/pilgrim/map/render.js');
+  let calls = 0;
+  let fail = true;
+  setMapFetcher(async (url) => { calls += 1; if (fail) throw new Error('offline'); return { url, nodes: [], ways: [], areas: [], gates: [], origin: { lat: 0, lng: 0 } }; });
+  let ready = 0;
+  assert.equal(mapFor('testcity', () => { ready += 1; }), null);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(mapStatus('testcity'), 'failed');
+  assert.equal(mapFor('testcity'), null, '10 soniya ichida qayta urinmaydi');
+  assert.equal(calls, 1);
+  fail = false;
+  const { loadMap } = await import('../app/src/pilgrim/map/render.js');
+  await loadMap('testcity');
+  assert.equal(REG.testcity.url, 'maps/testcity.json');
+  assert.equal(mapStatus('testcity'), 'ready');
+  assert.ok(mapFor('testcity'));
+  delete REG.testcity;
 });

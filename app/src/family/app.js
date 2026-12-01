@@ -5,7 +5,7 @@ import { esc } from '../core/format.js';
 import { createScreenApp } from '../shell/screen-app.js';
 import { ART } from '../pilgrim/art.js';
 import { PRAYER_NAMES } from '../pilgrim/texts.js';
-import { MAPS, projection, fitView, mapSvg } from '../pilgrim/map/render.js';
+import { projection, fitView, mapSvg, mapFor } from '../pilgrim/map/render.js';
 import { createFamilyTx } from './texts.js';
 
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -87,7 +87,8 @@ export function createFamilyApp(deps) {
         + (deps.recorder && deps.recorder.supported ? '' : `<p class="st-line warn">${tx('no_mic')}</p>`) + rows + back(tx) + `</div>`;
     }) },
     { id: 'map', ...view((c) => {
-      const map = MAPS[deps.city()];
+      const map = mapFor(deps.city(), () => app.render());
+      if (!map) return `<div class="pg-screen staff"><div class="map-wait"><div class="spinner sm" aria-hidden="true"></div></div>${back(c.tx)}</div>`;
       const P = projection(map);
       const marks = [{ ...P.toXY(city().hotel.point), kind: 'hotel', label: 'H' }]
         .concat(companions.map((p) => latest(p)).filter((i) => i && i.location && i.status !== 'found').map((i) => ({ ...P.toXY(i.location), kind: 'sos', label: '!' })));

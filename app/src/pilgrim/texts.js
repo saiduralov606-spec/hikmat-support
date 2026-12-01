@@ -101,6 +101,8 @@ export const TEXTS = Object.freeze({
     'nav.unverified': 'Йўл харитадан ҳисобланган, текширилмаган. Шубҳа бўлса — тўхтанг ва қўнғироқ қилинг.',
     'nav.no_compass': 'Ўқ йўқ: телефонда компас ишламаяпти. Харитага қаранг.',
     'nav.denied': 'Жойлашувга рухсат берилмаган. Ходимдан ёрдам сўранг.',
+    'nav.map_loading': 'Харита юкланмоқда…',
+    'nav.map_failed': 'Харита юкланмади. Интернетга уланиб, қайта очинг.',
   },
   lat: {
     'top.drill': 'MASHQ',
@@ -197,6 +199,8 @@ export const TEXTS = Object.freeze({
     'nav.unverified': 'Yoʻl xaritadan hisoblangan, tekshirilmagan. Shubha boʻlsa — toʻxtang va qoʻngʻiroq qiling.',
     'nav.no_compass': 'Oʻq yoʻq: telefonda kompas ishlamayapti. Xaritaga qarang.',
     'nav.denied': 'Joylashuvga ruxsat berilmagan. Xodimdan yordam soʻrang.',
+    'nav.map_loading': 'Xarita yuklanmoqda…',
+    'nav.map_failed': 'Xarita yuklanmadi. Internetga ulanib, qayta oching.',
   },
 });
 

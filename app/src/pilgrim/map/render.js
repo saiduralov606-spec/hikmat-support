@@ -2,10 +2,37 @@
 // Yo'llar sinf bo'yicha bitta <path> ga yig'iladi (6 ta element) — eski telefonda ham tez.
 // Chiziq qalinligi ekran pikselida (vector-effect), shuning uchun yaqinlashtirganda ham bir xil.
 import { makeProjection, xyDist } from '../../core/geo.js';
-import makkah from './makkah.js';
-import madinah from './madinah.js';
+/**
+ * Xaritalar ro'yxati. Telefonda — kerak bo'lganda yuklanadi (maps/<shahar>.json; service worker saqlaydi),
+ * shuning uchun ilova tez ochiladi. Prototip, admin va testlarda — embedded.js orqali ichida.
+ */
+export const MAPS = {};
+const loading = {};
+const failedAt = {};
+const RETRY_MS = 10000;
+let fetchJson = (url) => globalThis.fetch(url).then((r) => { if (!r.ok) throw new Error(`map ${r.status}`); return r.json(); });
 
-export const MAPS = Object.freeze({ makkah, madinah });
+export function registerMap(city, data) { MAPS[city] = data; }
+export function setMapFetcher(fn) { fetchJson = fn; }
+export function loadMap(city, base = 'maps/') {
+  if (MAPS[city]) return Promise.resolve(MAPS[city]);
+  if (!loading[city]) {
+    loading[city] = fetchJson(`${base}${city}.json`)
+      .then((data) => { MAPS[city] = data; delete failedAt[city]; return data; }, (e) => { failedAt[city] = Date.now(); throw e; })
+      .finally(() => { delete loading[city]; });
+  }
+  return loading[city];
+}
+/** 'ready' | 'loading' | 'failed' */
+export const mapStatus = (city) => (MAPS[city] ? 'ready' : loading[city] ? 'loading' : failedAt[city] ? 'failed' : 'loading');
+/** Bor bo'lsa — darhol; yo'q bo'lsa — yuklashni boshlaydi va tayyor bo'lganda onReady chaqiradi. */
+export function mapFor(city, onReady) {
+  if (MAPS[city]) return MAPS[city];
+  if (!loading[city] && !(failedAt[city] && Date.now() - failedAt[city] < RETRY_MS)) {
+    loadMap(city).then(() => onReady && onReady(), () => onReady && onReady());
+  }
+  return null;
+}
 export const ZOOMS = Object.freeze([0.5, 1, 2, 4]);
 
 const staticCache = new WeakMap();

@@ -3,6 +3,16 @@
 Oxirgi yangilanish: 2026-12-01. Vazifa faqat tekshirilgandan keyin "bajarildi" deb belgilanadi.
 
 ## Joriy holat
+- **2026-12-01 2-bosqich (dizayn va telefonda ishlash) — davom etmoqda:**
+  - **Tezlik:** xaritalar ilovadan ajratildi (`maps/<shahar>.json`, kerak bo'lganda yuklanadi, service worker saqlaydi). `app.js` 400 KB → 188 KB.
+  - **Kompyuterda:** ilova markazda, 480 px telefon ustuni bo'lib turadi.
+  - **Dizayn v2 «tun va oltin»:**
+    - qizil tugma chuqurlik va halo bilan, ikonkasi bor;
+    - avatarlar va qo'ng'iroq tugmasi gradientda;
+    - ikonkalar rangli fonda, «›» belgisi;
+    - logotip yuqori qatorda va kirish ekranida;
+    - sanoqda SVG halqa (SMIL, CSP'ga mos);
+    - ekranlar orasida yumshoq o'tish (reduced-motion'da o'chadi).
 - **2026-12-01 1-bosqich «haqiqiy server va login» — kod tayyor.** Egasi: «haqiqiy ilova kerak, juda sust — kuchaytiramiz»; sust tomonlari: dizayn, soxta ma'lumot, imkoniyatlar, telefonda ishlash; tartib: bosqichma-bosqich (server → dizayn → Android).
   - **Baza (`supabase/migrations/0001_hamroh.sql`):**
     - jadvallar, RLS va RPC;

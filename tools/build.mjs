@@ -12,7 +12,7 @@
  */
 import { readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -140,20 +140,25 @@ async function buildPilgrim(esbuild) {
     readFile(P('app/admin.html'), 'utf8'),
   ]);
   const dir = 'dist/web/hamroh';
+  // Xaritalar alohida fayl: telefon ilovasi ularni kerak bo'lganda yuklaydi (service worker oldindan saqlaydi)
+  const maps = {};
+  for (const city of ['makkah', 'madinah']) maps[city] = JSON.stringify((await import(pathToFileURL(P(`app/src/pilgrim/map/${city}.js`)).href)).default);
   const icons = [];
   for (const [from, to] of ASSETS) icons.push([await readFile(P(from)), to]);
   // Versiya — fayllar mazmunidan: biror fayl o'zgarsa, telefonlar yangi to'plamni yuklaydi.
   const hash = createHash('sha256');
-  for (const part of [html, js, css, manifest]) hash.update(part);
+  for (const part of [html, js, css, manifest, ...Object.values(maps)]) hash.update(part);
   for (const [bytes] of icons) hash.update(bytes);
   const version = hash.digest('hex').slice(0, 12);
-  const files = ['./', 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', ...ASSETS.map(([, to]) => to)];
+  const files = ['./', 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', ...ASSETS.map(([, to]) => to), ...Object.keys(maps).map((c) => `maps/${c}.json`)];
   const swSource = swTemplate.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
   if (swSource.includes('__')) throw new Error('pilgrim-sw.js: to\'ldirilmagan belgi qoldi');
   const { code: sw } = await esbuild.transform(swSource, { loader: 'js', minify: true, target: JS_TARGET, charset: 'utf8', legalComments: 'none' });
 
   await writeOut(dir, { 'index.html': html, 'app.js': js, 'app.css': css, 'manifest.webmanifest': manifest, 'sw.js': sw });
   for (const [bytes, to] of icons) await writeFile(P(dir, to), bytes);
+  await mkdir(P(dir, 'maps'), { recursive: true });
+  for (const [city, json] of Object.entries(maps)) await writeFile(P(dir, `maps/${city}.json`), json);
   // QR topuvchi sahifasi: /hamroh/t/ (begona odam ochadi — service worker'ga kirmaydi)
   await mkdir(P(dir, 't'), { recursive: true });
   await writeFile(P(dir, 't/index.html'), finderHtml);

@@ -34,7 +34,8 @@ export function createLoginApp(o) {
   function render() {
     const err = state.error ? `<p class="st-line warn" role="alert">${esc(t[state.error] || state.error)}</p>` : '';
     o.root.innerHTML = `<div class="pg-screen center login">`
-      + `<div class="login-mark">${ART.check}</div><p class="login-title">${t.title}</p><p class="pg-me">HIKMAT TRAVEL</p>`
+      + (o.logo ? `<img class="login-logo" src="${esc(o.logo)}" alt="HIKMAT TRAVEL">` : `<div class="login-mark">${ART.check}</div>`)
+      + `<p class="login-title">${t.title}</p><p class="pg-me">HIKMAT TRAVEL</p>`
       + `<form class="login-form" data-form="login" novalidate><label class="st-title" for="code">${t.lead}</label>`
       + `<input id="code" class="code-input" name="code" type="text" inputmode="text" autocapitalize="characters" autocomplete="one-time-code"`
       + ` spellcheck="false" maxlength="11" placeholder="${t.placeholder}" value="${esc(state.code)}"${state.busy ? ' disabled' : ''}>`

@@ -15,7 +15,8 @@ export function topBar(c) {
   const drill = c.drill ? `<button class="pg-drill" data-act="drill-badge">${c.tx('top.drill')}</button>` : '';
   const city = c.city ? ` · ${c.esc(c.pick(c.city.name))}` : '';
   const sw = c.switchLabel ? `<button class="pg-drill switch" data-act="switch">${c.esc(c.pick(c.switchLabel))}</button>` : '';
-  return `<header class="pg-top"><span class="pg-me">${c.esc(c.pick(c.persona.name))}${city}</span>${sw}${drill}</header>`;
+  const logo = c.logo ? `<img class="pg-logo" src="${c.esc(c.logo)}" alt="">` : '';
+  return `<header class="pg-top"><span class="pg-brand">${logo}<span class="pg-me">${c.esc(c.pick(c.persona.name))}${city}</span></span>${sw}${drill}</header>`;
 }
 
 /** Qo'ng'iroq oynasi. Mashq rejimida haqiqiy qo'ng'iroq qilinmaydi — buni ochiq aytadi. */

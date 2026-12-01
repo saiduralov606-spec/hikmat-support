@@ -19,6 +19,7 @@ export const ART = Object.freeze({
   // Yarim oy — qizil xoch o'rniga (PLAN 2)
   crescent: svg(`<path d="M15 2.6a9.6 9.6 0 1 0 6.6 15.7A8 8 0 1 1 15 2.6z" fill="currentColor"/>`, '0 0 24 24'),
   card: svg(`<g ${line} stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h5M14 13.5h4"/></g>`, '0 0 24 24'),
+  alert: svg(`<g ${line} stroke-width="2.4"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6.5"/><path d="M12 16.8v.2"/></g>`, '0 0 24 24'),
   back: svg(`<path d="m15 5-7 7 7 7" ${line} stroke-width="2.6"/>`, '0 0 24 24'),
   play: svg(`<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>`, '0 0 24 24'),
   check: svg(`<g ${line} stroke-width="4"><circle cx="32" cy="32" r="26"/><path d="m20 33 8 8 16-17"/></g>`),

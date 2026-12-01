@@ -139,6 +139,7 @@ export function bootHamroh({ win, doc, facilitatorMode, serviceWorker }) {
         root, styleRoot: doc.documentElement, trip: SAMPLE_TRIP, device, outbox, clock: { now }, newId: id, storage, drill: true,
         ready, history: win.history, onRetry: () => win.location.reload(), location,
         feed: { announcement: server.announcement, familyMeeting: server.familyMeeting }, recordings,
+        logo: facilitatorMode === 'panel' ? null : 'assets/logo.png',
       });
       app.setCity(hub.city);
       if (hub.dayOverride) app.setDayOverride(hub.dayOverride);

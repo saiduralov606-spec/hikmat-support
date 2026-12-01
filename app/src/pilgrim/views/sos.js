@@ -4,6 +4,17 @@ import { ART } from '../art.js';
 import { STATUS } from '../../domain/sos.js';
 import { avatar } from './parts.js';
 
+// Halqa: har soniyada qayta chiziladi; SMIL animatsiyasi keyingi soniyagacha silliq to'ldiradi (CSP'ga mos — style yo'q)
+const RING_LEN = 326.73;
+function ring(s) {
+  const from = RING_LEN * (1 - (5 - s) / 5);
+  const to = RING_LEN * (1 - Math.min(5, 6 - s) / 5);
+  return `<div class="ring2" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>`
+    + `<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="${RING_LEN}" stroke-dashoffset="${from.toFixed(1)}">`
+    + `<animate attributeName="stroke-dashoffset" from="${from.toFixed(1)}" to="${to.toFixed(1)}" dur="1s" fill="freeze"/></circle></svg>`
+    + `<span>${s}</span></div>`;
+}
+
 export const countdownView = {
   id: 'countdown',
   render(c) {
@@ -14,7 +25,7 @@ export const countdownView = {
     return `<div class="pg-screen count" role="alertdialog" aria-live="assertive">`
       + `<div class="faces">${faces}</div>`
       + `<p class="count-title">${tx('count.title', { s })}</p>`
-      + `<div class="ring" aria-hidden="true"><span>${s}</span></div>`
+      + ring(s)
       + `<p class="count-to">${tx('count.to', { names })}</p>`
       + `<button class="ghost-btn" data-act="sos-cancel">${tx('count.cancel')}</button>`
       + `</div>`;

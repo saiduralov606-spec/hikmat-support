@@ -9,7 +9,7 @@ import { callOverlay } from './views/parts.js';
 import { upcoming, initialCounter, reduceCounter } from '../domain/reminders.js';
 import { prayerTimes, CITY_COORDS, saudiClock, parseHM } from '../core/prayer-times.js';
 import { buildGraph, guide } from '../domain/navigation.js';
-import { MAPS, ZOOMS, projection, fitView, mapSvg, findGate } from './map/render.js';
+import { MAPS, ZOOMS, projection, fitView, mapSvg, findGate, mapFor, mapStatus } from './map/render.js';
 
 export const SCALES = Object.freeze([1.25, 1.5, 1.75]);
 /** SOS ochiq bo'lsa ham ko'rsatiladigan ichki ekranlar. */
@@ -158,8 +158,11 @@ export function createPilgrimApp(deps) {
 
   // ---------- navigator ----------
   function navContext() {
-    const map = maps[state.city];
-    if (!map) return { target: state.nav.target, guide: { state: 'no-route' }, heading: null, compassMissing: true, svg: '' };
+    const map = deps.maps ? maps[state.city] : mapFor(state.city, () => refresh());
+    if (!map) {
+      const failed = !deps.maps && mapStatus(state.city) === 'failed';
+      return { target: state.nav.target, guide: { state: failed ? 'map-failed' : 'map-loading' }, heading: null, compassMissing: true, svg: '' };
+    }
     if (!graphs.has(map)) graphs.set(map, buildGraph(map));
     const P = projection(map);
     const city = currentCity();
@@ -218,6 +221,7 @@ export function createPilgrimApp(deps) {
       persona: persona(), contacts: contacts(), city: currentCity(), meeting: meetingNow(),
       recording: deps.recordings ? deps.recordings.get(state.personaId) : null,
       switchLabel: deps.switchLabel || null,
+      logo: deps.logo || null,
       next: nextItem(),
       nav: viewId === 'nav' ? navContext() : null,
       secondsLeft: secondsLeft(state.sos, clock.now()),
@@ -243,11 +247,17 @@ export function createPilgrimApp(deps) {
     return [currentViewId(), s.status, secondsLeft(s, clock.now()), s.medical, s.seen, s.owner && s.owner.role,
       state.call && state.call.who, state.ready, state.script, state.personaId, state.voice, state.autoCall, medicalSent(),
       state.city, next.kind, next.minutesLeft, next.key, next.announcement && next.announcement.at, meetingNow().gate, state.counter.mode, state.counter.count, state.twConfirm,
-      n.target, n.watching, fix, n.error, n.zoom, n.heading == null, n.compassMissing].join('|');
+      n.target, n.watching, fix, n.error, n.zoom, n.heading == null, n.compassMissing, Boolean(MAPS[state.city])].join('|');
   }
+  let lastView = null;
   function render() {
     const c = ctx();
-    root.innerHTML = views.get(currentViewId()).render(c) + callOverlay(c);
+    const viewId = currentViewId();
+    let html = views.get(viewId).render(c);
+    // Ekran almashganda — yumshoq kirish (har soniyalik qayta chizishda emas)
+    if (viewId !== lastView) html = html.replace('class="pg-screen', 'class="pg-screen enter');
+    lastView = viewId;
+    root.innerHTML = html + callOverlay(c);
     if (typeof root.setAttribute === 'function') root.setAttribute('lang', state.script === 'cyr' ? 'uz-Cyrl' : 'uz-Latn');
     if (deps.styleRoot && deps.styleRoot.style) deps.styleRoot.style.setProperty('--text-scale', String(state.scale));
     lastKey = renderKey();

@@ -3,6 +3,7 @@
 import { esc } from '../core/format.js';
 import { latToCyr } from '../core/uz.js';
 import { createScreenApp } from '../shell/screen-app.js';
+import '../pilgrim/map/embedded.js';
 import { MAPS, projection, fitView, mapSvg } from '../pilgrim/map/render.js';
 import { makeCode, formatCode, hashCode, personCode, nextNumber, parsePeopleCsv, readiness, GATE_NAMES, CSV_COLUMNS } from './logic.js';
 

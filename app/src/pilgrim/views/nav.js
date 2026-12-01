@@ -19,6 +19,10 @@ function panel(c) {
   const { tx, nav } = c;
   const g = nav.guide;
   switch (g.state) {
+    case 'map-loading':
+      return `<section class="status"><div class="spinner sm" aria-hidden="true"></div><p class="st-text">${tx('nav.map_loading')}</p></section>`;
+    case 'map-failed':
+      return `<section class="status warn"><p class="st-title">${tx('nav.map_failed')}</p></section>`;
     case 'idle':
       return `<button class="primary wide" data-act="nav-start">${ART.compass}<span>${tx('nav.start')}</span></button>`;
     case 'error':

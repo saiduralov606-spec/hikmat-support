@@ -5,7 +5,7 @@ import { createScreenApp } from '../shell/screen-app.js';
 import { searchStep } from '../domain/search-protocol.js';
 import { HOT_MONTHS } from '../domain/reminders.js';
 import { afterPrayer } from '../pilgrim/texts.js';
-import { MAPS, projection, fitView, mapSvg, findGate } from '../pilgrim/map/render.js';
+import { projection, fitView, mapSvg, findGate, mapFor } from '../pilgrim/map/render.js';
 import { sampleGroup } from './sample-group.js';
 import { LEADER_VIEWS } from './views.js';
 
@@ -103,7 +103,8 @@ export function createLeaderApp(deps) {
   }
 
   function leaderMap(open) {
-    const map = MAPS[deps.city()];
+    const map = mapFor(deps.city(), () => app.render());
+    if (!map) return '<div class="map-wait"><div class="spinner sm" aria-hidden="true"></div></div>';
     const c = city();
     const P = projection(map);
     const hotel = c.hotel.point ? { ...P.toXY(c.hotel.point), kind: 'hotel', label: 'H' } : null;

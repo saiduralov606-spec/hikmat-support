@@ -85,7 +85,7 @@ export function bootReal({ win, doc, config, serviceWorker = true, deps = {} }) 
     const root = freshRoot();
     doc.documentElement.style.setProperty('--text-scale', '1.5');
     hub.login = createLoginApp({
-      root, notice,
+      root, notice, logo: 'assets/logo.png',
       onSubmit: async (code) => {
         try {
           if (!api.hasSession()) await api.signInAnonymously();
@@ -134,7 +134,7 @@ export function bootReal({ win, doc, config, serviceWorker = true, deps = {} }) 
       root, styleRoot: doc.documentElement, trip, device, outbox, clock: { now }, newId: id, storage, drill: false,
       ready, history: win.history, onRetry: () => win.location.reload(), location,
       feed: { announcement: backend.announcement, familyMeeting: backend.familyMeeting },
-      switchLabel: trip.companions.length ? { cyr: 'ОИЛАМ', lat: 'OILAM' } : null,
+      switchLabel: trip.companions.length ? { cyr: 'ОИЛАМ', lat: 'OILAM' } : null, logo: 'assets/logo.png',
       onSwitch: () => mountPack(pack, 'family'),
     });
     backend.subscribe((ev) => {

@@ -3,9 +3,11 @@
    Ko'rsatish kartalari — oq fonda qora (begona odam o'qiydi). Ilova o'zi ovoz chiqarmaydi. */
 :root{
   --text-scale:1.5;
-  --bg:#000; --fg:#fff; --muted:#D3D7DD; --panel:#14171C; --line:#3B414A;
-  --sos:#B3121A; --sos-2:#8A0D13; --sos-bg:#1E0507;
-  --ok:#35C47A; --ok-bg:#0B2617; --warn:#FFC93C; --warn-bg:#2B2107; --gold:#D6A84F;
+  /* «Tun va oltin» — HIKMAT ranglari. Asosiy matn kontrasti AAA (oq / tun: ~17:1) */
+  --bg:#0A1322; --bg-2:#0E1A2B; --fg:#fff; --muted:#C9D2DF; --panel:#122036; --panel-2:#182B47; --line:#24395B;
+  --sos:#C8161F; --sos-2:#9A0E16; --sos-bg:#1B070B;
+  --ok:#38C97E; --ok-bg:#0B2A1D; --warn:#FFCB45; --warn-bg:#2A2209; --gold:#D6A84F; --gold-2:#F0D08A;
+  --shadow:0 12px 28px -16px rgba(0,0,0,.85);
   --paper:#fff; --ink:#0A0A0A;
   --ava-family:#D6A84F; --ava-leader:#8DBBFF; --ava-assistant:#F5AACB; --ava-desk:#9FE5BF;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Noto Sans","Segoe UI",Arial,sans-serif;
@@ -316,3 +318,80 @@ p{margin:0}
 .code-input:focus{outline:4px solid var(--warn);outline-offset:2px}
 .code-input::placeholder{color:#555;letter-spacing:.12em}
 .pg-drill.switch{border-color:var(--gold);color:var(--gold)}
+
+/* =====================================================================
+   Dizayn v2 (2-bosqich): «tun va oltin». Chuqurlik, yumshoq gradientlar, ikonka fonlari, harakat.
+   Katta matn, ≥64px tugmalar va AAA kontrast saqlanadi. Harakat — prefers-reduced-motion'da o'chadi.
+   ===================================================================== */
+.pg{background:radial-gradient(120% 55% at 50% -8%,#1A3157 0%,var(--bg) 62%)}
+/* Kompyuterda: ilova telefon ustuni bo'lib markazda turadi */
+@media (min-width:600px){
+  html,body{background:#050A13}
+  .pg{max-width:480px;margin:0 auto;box-shadow:0 0 0 1px #17263F,0 40px 120px -40px #000}
+  .overlay{left:50%;right:auto;width:min(100%,480px);transform:translateX(-50%)}
+}
+.pg-screen.enter{animation:pg-enter .22s ease-out}
+@keyframes pg-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Yuqori qator: logotip + ism */
+.pg-top{gap:.625rem}
+.pg-brand{display:flex;align-items:center;gap:.5rem;min-width:0}
+.pg-logo{width:2rem;height:2rem;border-radius:.5rem;object-fit:contain;background:#fff;padding:.125rem;flex:none}
+.pg-me{overflow-wrap:anywhere}
+
+/* Qizil tugma: chuqurlik va sekin «halo» */
+.sos-btn{position:relative;border:0;background:radial-gradient(130% 120% at 50% 0%,#E8474F 0%,var(--sos) 48%,var(--sos-2) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 18px rgba(0,0,0,.25),0 16px 36px -14px rgba(200,22,31,.85),0 0 0 6px rgba(200,22,31,.16)}
+.sos-btn::after{content:"";position:absolute;inset:-6px;border-radius:1.5rem;border:2px solid rgba(232,71,79,.55);animation:pg-halo 2.6s ease-out infinite;pointer-events:none}
+@keyframes pg-halo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.sos-ico{display:block;color:#fff;opacity:.95}
+.sos-ico .art{width:1.75rem;height:1.75rem}
+.sos-label{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+
+/* Kontaktlar va plitkalar */
+.person,.tile,.mini,.row,.comp,.check-row,.room-row{background:linear-gradient(180deg,var(--panel-2) 0%,var(--panel) 100%);border:1px solid var(--line);box-shadow:var(--shadow)}
+.person:active,.tile:active,.mini:active,.row:active{transform:scale(.99);border-color:var(--gold)}
+.ava{box-shadow:0 0 0 3px rgba(255,255,255,.07);color:#0A1322}
+.ava.family{background:linear-gradient(135deg,#F3D592,#C6963A)}
+.ava.leader{background:linear-gradient(135deg,#C3DAFF,#6E9EEF)}
+.ava.assistant{background:linear-gradient(135deg,#FFD3E5,#E58CB2)}
+.ava.desk{background:linear-gradient(135deg,#C5F4DA,#62CE95)}
+.callic{background:radial-gradient(circle at 30% 28%,#6BEAA6 0%,#27A964 75%);box-shadow:0 8px 18px -8px rgba(56,201,126,.8)}
+.ico{flex:none;display:grid;place-items:center;width:3rem;height:3rem;width:min(3rem,15cqi);height:min(3rem,15cqi);border-radius:.875rem;
+  background:rgba(214,168,79,.14);color:var(--gold)}
+.ico .art,.tile .ico .art{width:62%;height:62%;color:inherit}
+.tile .chev,.row .chev{margin-left:auto;font-size:1.5rem;line-height:1;color:var(--gold);opacity:.8}
+.tile.next.soon .ico{background:rgba(255,203,69,.16);color:var(--warn)}
+.tile.next.med .ico{background:rgba(141,187,255,.16);color:#8DBBFF}
+.tile.next.water .ico{background:rgba(108,199,240,.16);color:#6CC7F0}
+.tile.next.soon{border-color:rgba(255,203,69,.6)}
+.mini{border-radius:999px}
+.mini .art{color:var(--gold)}
+
+/* Sanoq halqasi (SVG, SMIL bilan — CSP'ga mos) */
+.ring2{position:relative;width:9rem;height:9rem;display:grid;place-items:center}
+.ring2 svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring2 .ring-bg{fill:none;stroke:rgba(200,22,31,.25);stroke-width:9}
+.ring2 .ring-fg{fill:none;stroke:#F04A52;stroke-width:9;stroke-linecap:round}
+.ring2 span{font-size:4.25rem;font-weight:900;line-height:1}
+.count{background:radial-gradient(110% 70% at 50% 30%,#3A0D13 0%,var(--sos-bg) 70%)}
+
+/* Holat kartalari va ko'rsatish kartalari */
+.status{border-width:2px;box-shadow:var(--shadow)}
+.status.ok{background:linear-gradient(180deg,#0F3524,var(--ok-bg))}
+.status.warn{background:linear-gradient(180deg,#3A2E0B,var(--warn-bg))}
+.paper{box-shadow:0 18px 40px -18px rgba(0,0,0,.9)}
+.back{background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.primary{box-shadow:0 12px 26px -12px rgba(56,201,126,.75)}
+.banner{box-shadow:var(--shadow)}
+.banner.ok{background:linear-gradient(180deg,#0F3524,var(--ok-bg))}
+.banner.bad{background:linear-gradient(180deg,#3A0D13,var(--sos-bg))}
+.map-wait{display:grid;place-items:center;min-height:12rem}
+.seen-t{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){.sos-btn::after,.pg-screen.enter{animation:none}}
+.login-logo{width:5.5rem;height:5.5rem;border-radius:1.25rem;background:#fff;padding:.375rem;object-fit:contain;box-shadow:0 14px 34px -14px rgba(214,168,79,.7)}
+/* Ikonka foni va «›» joy olgani uchun: sarlavha tor ekranda ham bitta qatorda qolsin */
+.tile .ico{width:min(3rem,13cqi);height:min(3rem,13cqi)}
+.tile-txt b{font-size:1.1875rem;font-size:min(1.1875rem,6.4cqi)}
+.tile .chev{font-size:1.25rem;flex:none}

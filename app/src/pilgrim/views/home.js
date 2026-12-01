@@ -6,8 +6,8 @@ import { ART } from '../art.js';
 import { avatar, topBar } from './parts.js';
 import { PRAYER_NAMES, afterPrayer } from '../texts.js';
 
-const tile = (to, art, small, big, mod = '') => `<button class="tile next ${mod}" data-act="go" data-to="${to}">${art}`
-  + `<span class="tile-txt"><small>${small}</small><b class="big">${big}</b></span></button>`;
+const tile = (to, art, small, big, mod = '') => `<button class="tile next ${mod}" data-act="go" data-to="${to}"><span class="ico">${art}</span>`
+  + `<span class="tile-txt"><small>${small}</small><b class="big">${big}</b></span><span class="chev" aria-hidden="true">›</span></button>`;
 
 export function nextTile(c) {
   const { tx, esc, pick, next, meeting } = c;
@@ -43,10 +43,10 @@ export const homeView = {
       + `<button class="mini" data-act="go" data-to="tawaf">${ART.tawaf}<span>${tx('home.tawaf')}</span></button>`;
 
     return `<div class="pg-screen home">${topBar(c)}`
-      + `<button class="sos-btn" data-act="sos-press"><span class="sos-label">${tx('home.sos')}</span><span class="sos-hint">${tx('home.sos_hint')}</span></button>`
+      + `<button class="sos-btn" data-act="sos-press"><span class="sos-ico">${ART.alert}</span><span class="sos-label">${tx('home.sos')}</span><span class="sos-hint">${tx('home.sos_hint')}</span></button>`
       + `<div class="people">${people}</div>`
-      + `<button class="tile" data-act="go" data-to="hotel">${ART.hotel}<span class="tile-txt">`
-      + `<b>${tx('home.hotel')}</b><small>${tx('home.room', { room: city.hotel.room })}</small></span></button>`
+      + `<button class="tile" data-act="go" data-to="hotel"><span class="ico">${ART.hotel}</span><span class="tile-txt">`
+      + `<b>${tx('home.hotel')}</b><small>${tx('home.room', { room: city.hotel.room })}</small></span><span class="chev" aria-hidden="true">›</span></button>`
       + nextTile(c)
       + `<div class="minis">${minis}</div>`
       + `</div>`;
