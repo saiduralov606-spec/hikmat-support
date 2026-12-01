@@ -151,9 +151,16 @@ async function buildPilgrim(esbuild) {
   for (const [bytes, to] of icons) await writeFile(P(dir, to), bytes);
 
   const prototype = inline(protoHtml, protoCss, protoJs);
+  // artifact.html — Claude Artifact uchun: <!doctype>/<html>/<head>/<body> o'ramasiz (ularni platforma qo'shadi).
+  const start = prototype.indexOf('<!-- artifact:start -->');
+  const end = prototype.indexOf('<!-- artifact:end -->');
+  if (start < 0 || end < 0) throw new Error('pilgrim-prototype.html: artifact belgilari topilmadi');
+  const artifact = prototype.slice(start + '<!-- artifact:start -->'.length, end).replace(/<\/head>\s*<body>\s*/i, '').trim() + '\n';
+  if (/<\/?(html|head|body)\b/i.test(artifact)) throw new Error('artifact.html: o\'rama teglari qoldi');
   await rm(P('dist/prototype-hamroh'), { recursive: true, force: true });
   await mkdir(P('dist/prototype-hamroh'), { recursive: true });
   await writeFile(P('dist/prototype-hamroh/index.html'), prototype);
+  await writeFile(P('dist/prototype-hamroh/artifact.html'), artifact);
   return { js, css, version, prototype };
 }
 
